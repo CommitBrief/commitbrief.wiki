@@ -6,6 +6,12 @@ backend. CommitBrief invokes the binary as a subprocess and streams
 its stdout back to the user. No HTTPS calls from CommitBrief
 itself — your existing subscription handles auth and billing.
 
+The review block is bracketed at the top and bottom with a
+`--------------------` rule — the same 20-hyphen separator the prompt
+uses between findings — so the whole block reads as one fenced unit
+when pasted into chat or piped to a file. The edge rules are added by
+CommitBrief; findings in the middle are separated by the model.
+
 ## When to use
 
 - You already have a Claude Code or Gemini CLI subscription and

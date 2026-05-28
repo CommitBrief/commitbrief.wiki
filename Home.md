@@ -25,6 +25,7 @@ source.
 - [`compress`](Compress-command)
 - [`cache`](Cache-command)
 - [`diff`](Diff-command)
+- [`remote pr`](Remote-pr-command)
 - [`dry-run`](Dry-run-command)
 - [`list`](List-command)
 
