@@ -30,7 +30,9 @@ estimated_cost           = provider.Pricing(model).Cost({
   hide the actual bill.
 - **Cost**: applies the provider's pricing table (see each
   [Provider page](Providers)) including cached-input discounts
-  where supported.
+  where supported. Rates can be overridden per model via
+  `providers.<name>.pricing.<model>` in config — see
+  [Configuration files](Configuration-files) (OQ-09).
 
 The output-token heuristic intentionally errs high; if the user
 cares about precision, lower the cost threshold rather than reach

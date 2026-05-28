@@ -44,6 +44,12 @@ providers:                                   # per-provider settings
   openai:
     api_key: sk-...
     model: gpt-4o
+    pricing:                                 # optional: override built-in $/1M rates (OQ-09)
+      gpt-4o:
+        input_per_1m: 2.50
+        output_per_1m: 10.00                 # omitted/zero fields keep the built-in value
+        cached_input_per_1m: 1.25
+  deepseek: { api_key: sk-... }              # + mistral, cohere — see [Providers](Providers)
   gemini:
     api_key: AIza...
     model: gemini-2.5-pro
@@ -79,7 +85,10 @@ cost:
 | `provider` | string | `anthropic` | Active provider. Must match a registered provider name. |
 | `providers.<name>.api_key` | string | (empty) | Provider API key. Not used by `ollama`, `claude-cli`, `gemini-cli`. |
 | `providers.<name>.model` | string | (empty) | Provider-specific model. Empty → use provider's `DefaultModel()`. |
-| `providers.<name>.base_url` | string | (empty for most; `http://localhost:11434` for `ollama` via defaults) | Override the API endpoint. Used by `ollama`. |
+| `providers.<name>.base_url` | string | (empty for most; `http://localhost:11434` for `ollama` via defaults) | Override the API endpoint. Used by `ollama` and the OpenAI-compatible providers. |
+| `providers.<name>.pricing.<model>.input_per_1m` | float | (built-in) | Override the input rate ($/1M tokens) for one model (OQ-09). Zero/omitted → built-in snapshot. Affects cost preflight, verbose footer, cached cost. |
+| `providers.<name>.pricing.<model>.output_per_1m` | float | (built-in) | Override the output rate ($/1M tokens). |
+| `providers.<name>.pricing.<model>.cached_input_per_1m` | float | (built-in) | Override the cached-input rate ($/1M tokens). |
 | `output.lang` | string | `en` | Locale code. Supported: `en`, `tr`. Unsupported codes are silently coerced to `en` (since v0.9.2). |
 | `output.stream` | bool | `true` | Currently reserved; not used at runtime. |
 | `output.color` | string | `auto` | `auto` / `always` / `never`. The `--color` flag overrides this. |

@@ -86,11 +86,27 @@ commitbrief --staged --fail-on=none      # explicit form
 
 ### Common CI patterns
 
-GitHub Actions step:
+GitHub Actions — drive the binary directly for a gate:
 
 ```yaml
 - name: Review staged changes
   run: commitbrief --staged --fail-on=critical --no-cost-check
+```
+
+…or use the dedicated **[CommitBrief Review Action](https://github.com/CommitBrief/commitbrief-action)**
+to review the PR with inline comments + a verdict (`comment` mode, via
+`remote pr`) or an exit-code gate (`gate` mode, via `diff --fail-on`):
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write          # comment mode posts the review
+steps:
+  - uses: CommitBrief/commitbrief-action@v1
+    with:
+      provider: anthropic
+      api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+      # mode: comment (default) | gate
 ```
 
 GitLab CI:
@@ -127,3 +143,4 @@ successful provider call).
 - [Severity](Severity) — severity definitions.
 - [Review command](Review-command) — pipeline position.
 - [Global flags](Global-flags) — `--fail-on` flag listing.
+- [CommitBrief Review Action](https://github.com/CommitBrief/commitbrief-action) — run reviews on PRs in CI.
