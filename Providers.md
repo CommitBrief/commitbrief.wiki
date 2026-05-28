@@ -11,6 +11,9 @@ provider is registered for tests and not user-relevant.
 | `anthropic` | HTTPS API | required | [Anthropic](Provider-Anthropic) |
 | `openai` | HTTPS API | required | [OpenAI](Provider-OpenAI) |
 | `gemini` | HTTPS API | required | [Gemini](Provider-Gemini) |
+| `deepseek` | HTTPS API (OpenAI-compatible) | required | [OpenAI-compatible](Provider-OpenAI-compatible) |
+| `mistral` | HTTPS API (OpenAI-compatible) | required | [OpenAI-compatible](Provider-OpenAI-compatible) |
+| `cohere` | HTTPS API (OpenAI-compatible) | required | [OpenAI-compatible](Provider-OpenAI-compatible) |
 | `ollama` | HTTPS API (local) | not needed | [Ollama](Provider-Ollama) |
 | `claude-cli` | host-CLI subprocess | not needed (uses Claude Code's auth) | [CLI tools](Provider-CLI-tools) |
 | `gemini-cli` | host-CLI subprocess | not needed (uses Gemini CLI's auth) | [CLI tools](Provider-CLI-tools) |

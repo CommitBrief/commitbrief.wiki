@@ -77,10 +77,11 @@ provider of your choice.
 
 ## Providers
 
-- [Providers overview](Providers) — the six review backends compared.
+- [Providers overview](Providers) — the nine review backends compared.
 - [Anthropic](Provider-Anthropic)
 - [OpenAI](Provider-OpenAI)
 - [Google Gemini](Provider-Gemini)
+- [DeepSeek / Mistral / Cohere](Provider-OpenAI-compatible) — OpenAI-compatible APIs.
 - [Ollama (local)](Provider-Ollama)
 - [`claude-cli` / `gemini-cli`](Provider-CLI-tools) — host-CLI-backed providers.
 

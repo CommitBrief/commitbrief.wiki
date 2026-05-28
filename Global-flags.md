@@ -57,6 +57,8 @@ ignore layers. See [Filtering](Filtering).
 | Flag | Type | Default | Notes |
 |------|------|---------|-------|
 | `--fail-on <sev>` | string | `""` (off) | Exit 1 if any finding meets/exceeds severity. Values: `critical`, `high`, `medium`, `low`, `info`, `any`, `none`. See [Exit codes](Exit-codes). |
+| `--min-severity <sev>` | string | `""` (off) | **Display-only** filter: hide findings below this severity in the rendered output (Cards, Markdown, `--copy`). Values: `critical`, `high`, `medium`, `low`, `info`, `none`. `--json` stays complete (machine contract) and `--fail-on` always evaluates the full set, so CI gating is never weakened. An invalid value errors. |
+| `--suggest-commit` | — | bool | false | After the review, make a second free-form call and print a single Conventional Commit message for the staged diff to stdout. **Read-only** — suggests, never writes git. Requires the staged scope (`--staged` or the default run); rejected with `--unstaged`, the `diff` subcommand, and `--json` / `--markdown` / `--output`. Works with any provider. See [Review](Review-command#suggest-a-commit-message). |
 
 ## Hidden flags
 

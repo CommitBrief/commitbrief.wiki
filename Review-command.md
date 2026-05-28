@@ -90,7 +90,33 @@ Every flag on [Global flags](Global-flags) applies. Most relevant:
 - **Cache**: `--no-cache` to bypass.
 - **Guards**: `--allow-secrets`, `--no-cost-check`, `--yes`.
 - **CI gating**: `--fail-on=<critical|high|medium|low|info|any|none>`.
+- **Display filter**: `--min-severity=<critical|high|medium|low|info>` hides lower-severity findings from the rendered output (not `--json`/`--fail-on`).
 - **Locale**: `--lang en|tr`.
+
+## Suggest a commit message
+
+`--suggest-commit` adds a second step after the review: a free-form
+provider call that prints **one** Conventional Commit message for the
+staged diff to stdout.
+
+```sh
+commitbrief --staged --suggest-commit
+```
+
+- **Read-only.** It suggests; you commit. CommitBrief never writes to git
+  or the working tree (NG4).
+- **Staged scope only.** Works with `--staged` or the default run;
+  rejected with `--unstaged`, the `diff` subcommand, and with
+  `--json` / `--markdown` / `--output` (the suggestion is plain stdout,
+  not part of the structured/file output).
+- **Any provider.** API providers return the message via the free-form
+  path (no JSON contract for this call); CLI-tool-backed providers emit
+  it directly.
+- The message follows Conventional Commits (`type(scope): subject` + an
+  optional body). The review's `COMMITBRIEF.md` rules are not applied to
+  authoring — they govern critique only.
+- The suggestion is a fresh call each run (not cached); the review itself
+  still uses the cache. See [ADR-0015] in the project docs.
 
 ## Exit codes
 
