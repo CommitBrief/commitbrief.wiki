@@ -1,3 +1,5 @@
+[Home](Home) / [Operations](Home#operations) / Exit codes
+
 # `--fail-on` and exit codes
 
 ## General exit codes

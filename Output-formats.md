@@ -1,3 +1,5 @@
+[Home](Home) / [Output](Home#output) / Output formats
+
 # Output formats
 
 CommitBrief renders review findings in three primary forms. The

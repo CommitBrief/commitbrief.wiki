@@ -1,61 +1,105 @@
 # CommitBrief Wiki
 
-User guide for [CommitBrief](https://github.com/CommitBrief/commitbrief),
-the local LLM-powered code-review CLI for git diffs.
+[![Latest release](https://img.shields.io/github/v/release/CommitBrief/commitbrief?include_prereleases&sort=semver&label=release&color=2ea043)](https://github.com/CommitBrief/commitbrief/releases) [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](https://github.com/CommitBrief/commitbrief) [![Go](https://img.shields.io/github/go-mod/go-version/CommitBrief/commitbrief?label=go&color=00ADD8)](https://github.com/CommitBrief/commitbrief) [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-informational)](https://github.com/CommitBrief/commitbrief/releases)
 
-This wiki documents only what ships in the binary. Every command,
-flag, and configuration key here was verified directly against the
-source.
+**Local, LLM-powered code review for your git diffs.** CommitBrief reviews
+staged and unstaged changes, arbitrary `git diff` ranges, and GitHub pull
+requests against your project's own rules — from the terminal, with the
+provider of your choice.
 
-## Pages
+> [!NOTE]
+> This wiki documents only what ships in the binary. Every command, flag,
+> and configuration key here was verified directly against the source.
 
-### Getting started
-- [Installation](Installation)
-- [Quick start](Quick-start)
-- [First-time setup](First-time-setup)
+## How it works
 
-### Commands
-- [Review (default command)](Review-command)
-- [`init`](Init-command)
-- [`setup`](Setup-command)
-- [`providers`](Providers-command)
-- [`config`](Config-command)
-- [`doctor`](Doctor-command)
-- [`install-hook`](Install-hook-command)
-- [`compress`](Compress-command)
-- [`cache`](Cache-command)
-- [`diff`](Diff-command)
-- [`remote pr`](Remote-pr-command)
-- [`dry-run`](Dry-run-command)
-- [`list`](List-command)
+1. **Pick a scope** — staged/unstaged changes, a `diff` range, or a GitHub PR.
+2. **CommitBrief builds the prompt** — your `COMMITBRIEF.md` rules plus the
+   filtered diff, with secret and cost guards in front of every provider call.
+3. **A provider reviews it** — Anthropic, OpenAI, Gemini, Ollama, or a host
+   CLI (`claude` / `gemini`).
+4. **You get structured findings** — severity-coded cards, JSON, or markdown,
+   with optional `--fail-on` gating for CI.
 
-### Configuration
-- [Configuration files](Configuration-files)
-- [Environment variables](Environment-variables)
-- [Global flags](Global-flags)
-- [Filtering: ignore + path filters](Filtering)
+## Quick reference
 
-### Providers
-- [Providers overview](Providers)
+| I want to… | Run | Page |
+|---|---|---|
+| Install CommitBrief | `brew install CommitBrief/tap/commitbrief` | [Installation](Installation) |
+| Configure a provider | `commitbrief setup` | [setup](Setup-command) |
+| Review staged changes | `commitbrief` | [Review](Review-command) |
+| Review the working tree | `commitbrief --unstaged` | [Review](Review-command) |
+| Review a commit range | `commitbrief diff HEAD~3 HEAD` | [diff](Diff-command) |
+| Review a GitHub PR | `commitbrief remote pr 123` | [remote pr](Remote-pr-command) |
+| Preview without spending tokens | `commitbrief dry-run --staged` | [dry-run](Dry-run-command) |
+| Gate CI on severity | `commitbrief --fail-on=high` | [Exit codes](Exit-codes) |
+| Get machine-readable output | `commitbrief --json` | [Output formats](Output-formats) |
+| Install a git hook | `commitbrief install-hook` | [install-hook](Install-hook-command) |
+| Diagnose a broken setup | `commitbrief doctor` | [doctor](Doctor-command) |
+
+## Getting started
+
+- [Installation](Installation) — Homebrew, Scoop, `go install`, raw binaries.
+- [Quick start](Quick-start) — fresh install to first review in three steps.
+- [First-time setup](First-time-setup) — what `setup` writes, and where.
+
+## Commands
+
+**Reviewing**
+- [Review (default command)](Review-command) — review staged / unstaged changes.
+- [`diff`](Diff-command) — review any `git diff` range or commit.
+- [`remote pr`](Remote-pr-command) — review a GitHub pull request end to end.
+
+**Setup & configuration**
+- [`init`](Init-command) — scaffold `COMMITBRIEF.md` and `OUTPUT.md`.
+- [`setup`](Setup-command) — interactive provider / model wizard.
+- [`config`](Config-command) — get, set, and show config keys.
+- [`providers`](Providers-command) — list, switch, and test providers.
+- [`doctor`](Doctor-command) — health-check the whole pipeline.
+
+**Integration**
+- [`install-hook`](Install-hook-command) — wire CommitBrief into a git hook.
+
+**Inspect (no tokens spent)**
+- [`dry-run`](Dry-run-command) — show the resolved pipeline and cost estimate.
+- [`list`](List-command) — full command / flag reference plus active config.
+
+**Maintenance**
+- [`compress`](Compress-command) — shrink `COMMITBRIEF.md` via the provider.
+- [`cache`](Cache-command) — inspect and prune the review cache.
+
+## Configuration
+
+- [Configuration files](Configuration-files) — the two-tier YAML and merge order.
+- [Environment variables](Environment-variables) — keys and runtime overrides.
+- [Global flags](Global-flags) — flags shared by every command.
+- [Filtering](Filtering) — the three-layer ignore plus path-filter pipeline.
+
+## Providers
+
+- [Providers overview](Providers) — the six review backends compared.
 - [Anthropic](Provider-Anthropic)
 - [OpenAI](Provider-OpenAI)
 - [Google Gemini](Provider-Gemini)
 - [Ollama (local)](Provider-Ollama)
-- [`claude-cli` / `gemini-cli`](Provider-CLI-tools)
+- [`claude-cli` / `gemini-cli`](Provider-CLI-tools) — host-CLI-backed providers.
 
-### Output
-- [Output formats](Output-formats)
-- [`COMMITBRIEF.md` (review rules)](COMMITBRIEF-md)
-- [`OUTPUT.md` (output template)](OUTPUT-md)
-- [JSON schema v1](JSON-schema)
+## Output
 
-### Operations
-- [Cache behavior](Cache)
-- [Secret scanner](Secret-scanner)
-- [Cost preflight](Cost-preflight)
-- [`--fail-on` and exit codes](Exit-codes)
+- [Output formats](Output-formats) — cards, JSON, markdown, clipboard.
+- [`COMMITBRIEF.md`](COMMITBRIEF-md) — the review-rules system prompt.
+- [`OUTPUT.md`](OUTPUT-md) — the local rendering template.
+- [JSON schema v1](JSON-schema) — the locked `--json` contract.
 
-### Reference
-- [Severity levels](Severity)
-- [Localization (en, tr)](Localization)
-- [Troubleshooting](Troubleshooting)
+## Operations
+
+- [Cache behavior](Cache) — keys, location, TTL, and savings.
+- [Secret scanner](Secret-scanner) — the pre-send credential guard.
+- [Cost preflight](Cost-preflight) — token-cost estimation and thresholds.
+- [`--fail-on` and exit codes](Exit-codes) — CI gating semantics.
+
+## Reference
+
+- [Severity levels](Severity) — what critical / high / medium / low / info mean.
+- [Localization (en, tr)](Localization) — language selection and parity.
+- [Troubleshooting](Troubleshooting) — common symptoms and fixes.

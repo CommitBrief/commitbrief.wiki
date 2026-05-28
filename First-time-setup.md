@@ -1,3 +1,5 @@
+[Home](Home) / [Getting started](Home#getting-started) / First-time setup
+
 # First-time setup
 
 ## TL;DR
@@ -92,3 +94,10 @@ keys. Detail at [Providers command](Providers-command).
 - **`.commitbrief/ not listed; run 'commitbrief setup --local' to add
   it`** — repo `.gitignore` is missing the entry. Either run
   `commitbrief setup --local` once, or add the line manually.
+
+## See also
+
+- [Setup command](Setup-command) — the provider wizard in depth.
+- [Doctor command](Doctor-command) — pipeline verification checks.
+- [Quick start](Quick-start) — condensed three-step path.
+- [Providers command](Providers-command) — test and switch providers.

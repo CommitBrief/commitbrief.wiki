@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / compress
+
 # `commitbrief compress`
 
 Shrink the repo's `COMMITBRIEF.md` via the configured LLM provider.
@@ -46,9 +48,10 @@ different compression policy.
      `.commitbrief/backups/COMMITBRIEF.md.<UTC-ISO-timestamp>.bak`
      and replace `COMMITBRIEF.md`.
 
-The compression call **always fires** under `--dry-run` — you pay
-the tokens, you just do not pay the write. That is the point: see
-what the model would produce before committing.
+> [!WARNING]
+> The compression call **always fires** under `--dry-run` — you pay
+> the tokens, you just do not pay the write. That is the point: see
+> what the model would produce before committing.
 
 ## Flags
 
@@ -98,3 +101,10 @@ Backups live under `.commitbrief/backups/`. To restore the previous
 ```sh
 cp .commitbrief/backups/COMMITBRIEF.md.20260527T182913Z.bak COMMITBRIEF.md
 ```
+
+## See also
+
+- [COMMITBRIEF.md](COMMITBRIEF-md) — the rules file this command shrinks.
+- [Init command](Init-command) — create the rules file compress requires.
+- [Cost preflight](Cost-preflight) — how the compression call's cost is gated.
+- [Providers](Providers) — the provider that performs the compression.

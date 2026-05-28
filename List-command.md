@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / list
+
 # `commitbrief list`
 
 Print the command reference — every subcommand, every flag — plus a
@@ -42,8 +44,9 @@ A live snapshot of what the binary would do *right now*:
 - Cache footprint (entry count + total size)
 - Active language + source
 
-API keys are **never** printed here. Use `commitbrief providers
-list` (which masks them) for that.
+> [!IMPORTANT]
+> API keys are **never** printed here. Use `commitbrief providers
+> list` (which masks them) for that.
 
 ## Rendering
 
@@ -62,3 +65,10 @@ The `--output <file>` global flag also applies; `commitbrief list
 - Generating a static command-reference document for project docs.
 - Verifying a custom config layer (e.g. `commitbrief list` after
   `--lang=tr` to confirm the locale resolution).
+
+## See also
+
+- [Global flags](Global-flags) — the flag surface this reference lists.
+- [Config command](Config-command) — read or change resolved config values.
+- [Providers command](Providers-command) — masked view of provider keys.
+- [Output formats](Output-formats) — the `--markdown` / `--json` rendering modes.

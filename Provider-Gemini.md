@@ -1,3 +1,5 @@
+[Home](Home) / [Providers](Home#providers) / Gemini
+
 # Provider: Google Gemini
 
 Direct HTTPS API integration with
@@ -67,6 +69,6 @@ as the other API providers.
 
 ## See also
 
-- [Providers](Providers) — overview.
-- [Cost preflight](Cost-preflight)
-- [JSON schema](JSON-schema)
+- [Providers](Providers) — overview + comparison.
+- [Cost preflight](Cost-preflight) — how the estimate is computed.
+- [JSON schema](JSON-schema) — the v1 findings schema.

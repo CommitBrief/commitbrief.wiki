@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / setup
+
 # `commitbrief setup`
 
 Interactive provider + API key + model wizard.

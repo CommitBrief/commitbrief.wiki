@@ -1,3 +1,5 @@
+[Home](Home) / [Configuration](Home#configuration) / Filtering
+
 # Filtering
 
 CommitBrief applies three filter layers, in order, to decide which
@@ -170,3 +172,10 @@ the sense above:
 
 See [Secret scanner](Secret-scanner) and
 [Review command](Review-command) §"Pre-send guards" for details.
+
+## See also
+
+- [Dry-run command](Dry-run-command) — preview per-layer filter counts.
+- [Global flags](Global-flags) — `--file` / `--dir` flag reference.
+- [COMMITBRIEF.md](COMMITBRIEF-md) — semantic, LLM-side rules.
+- [Review command](Review-command) — scopes that filters narrow.

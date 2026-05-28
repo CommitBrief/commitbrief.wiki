@@ -1,3 +1,5 @@
+[Home](Home) / [Operations](Home#operations) / Cache behavior
+
 # Cache
 
 CommitBrief caches LLM responses on disk so re-running a review on
@@ -142,3 +144,9 @@ The cache schema is internal to CommitBrief, separate from the
 public JSON output schema. A future cache-format bump invalidates
 all existing entries (the `version` field is checked on read). No
 user action needed; the next review writes fresh entries.
+
+## See also
+
+- [Cache command](Cache-command) — `clear` / `prune` flag reference.
+- [Configuration files](Configuration-files) — `cache.*` config keys.
+- [Cost preflight](Cost-preflight) — cache hits skip the cost check.

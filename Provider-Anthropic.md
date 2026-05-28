@@ -1,3 +1,5 @@
+[Home](Home) / [Providers](Home#providers) / Anthropic
+
 # Provider: Anthropic
 
 Direct HTTPS API integration with `api.anthropic.com`.

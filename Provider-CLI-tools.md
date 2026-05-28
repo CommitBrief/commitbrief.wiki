@@ -1,3 +1,5 @@
+[Home](Home) / [Providers](Home#providers) / CLI tools
+
 # Provider: `claude-cli` and `gemini-cli`
 
 CLI-tool-backed providers reuse the user's locally-installed
@@ -120,3 +122,4 @@ you are paying through the host subscription, not per-token to us.
 
 - [Providers](Providers) — overview + capability comparison.
 - [Doctor command](Doctor-command) — provider connection pings.
+- [Output formats](Output-formats) — plain-text vs structured rendering.

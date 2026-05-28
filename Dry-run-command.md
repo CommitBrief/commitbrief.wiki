@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / dry-run
+
 # `commitbrief dry-run`
 
 Walk the review pipeline without making a provider call. Reports
@@ -97,3 +99,10 @@ commitbrief dry-run --staged --dir cmd/
 # table for human review; for machine pipelines use `commitbrief
 # config show` + `commitbrief --json` on a real run.
 ```
+
+## See also
+
+- [Cost preflight](Cost-preflight) — the real-run cost gate dry-run estimates.
+- [Filtering](Filtering) — the ignore/path layers dry-run reports per file.
+- [Cache](Cache) — what the reported cache key identifies.
+- [Review command](Review-command) — the full pipeline dry-run simulates.

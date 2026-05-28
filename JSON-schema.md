@@ -1,3 +1,5 @@
+[Home](Home) / [Output](Home#output) / JSON schema v1
+
 # JSON schema v1
 
 The schema emitted by `commitbrief --json`. Locked at v1.0.0; v1.x
@@ -51,8 +53,9 @@ will not change the documented shape.
 | `language` | string | optional | Language hint for syntax-highlighting the snippet. |
 | `snippet` | string | optional | Per-line `+`/`-`/` ` prefixed mini-diff illustrating the change. |
 
-Consumers MUST ignore unknown fields. New optional fields are allowed
-within v1.x.
+> [!IMPORTANT]
+> Consumers MUST ignore unknown fields. New optional fields are allowed
+> within v1.x.
 
 ## Meta
 

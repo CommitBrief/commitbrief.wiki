@@ -1,3 +1,5 @@
+[Home](Home) / [Getting started](Home#getting-started) / Installation
+
 # Installation
 
 CommitBrief ships pre-built binaries for Linux, macOS, and Windows on
@@ -101,3 +103,10 @@ appear as raw ANSI escapes), so capturing output via
 Removing the binary leaves your `~/.commitbrief/` config and any
 repo-local `.commitbrief/` directories in place. Delete them manually
 if you want a fully clean uninstall.
+
+## See also
+
+- [Quick start](Quick-start) — first review after installing.
+- [First-time setup](First-time-setup) — wizard, doctor, first run.
+- [Providers](Providers) — pick an LLM backend.
+- [Global flags](Global-flags) — `--version` and other flags.

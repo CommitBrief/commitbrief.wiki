@@ -1,3 +1,5 @@
+[Home](Home) / [Configuration](Home#configuration) / Global flags
+
 # Global flags
 
 Every flag below is `PersistentFlags()` on the root command, so it
@@ -93,3 +95,10 @@ commitbrief <subcommand> --help
 
 Standard cobra-rendered help. `commitbrief list` is the richer,
 human-curated reference.
+
+## See also
+
+- [Filtering](Filtering) — how `--file` / `--dir` narrow scope.
+- [Output formats](Output-formats) — `--json`, `--markdown`, cards.
+- [Exit codes](Exit-codes) — `--fail-on` and CI gating.
+- [Configuration files](Configuration-files) — config that flags override.

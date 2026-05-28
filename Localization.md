@@ -1,3 +1,5 @@
+[Home](Home) / [Reference](Home#reference) / Localization
+
 # Localization
 
 CommitBrief ships catalogs for two locales:

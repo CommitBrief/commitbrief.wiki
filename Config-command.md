@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / config
+
 # `commitbrief config`
 
 Read or write individual configuration values without hand-editing
@@ -67,9 +69,10 @@ commitbrief config set cost.warn_threshold_usd 2.5
 negative). An invalid value surfaces the validation error and does
 not modify the file.
 
-**Removed keys** error out. `cache.max_size_mb` was removed in v0.9.1
-and `config set cache.max_size_mb 100` now returns
-`unknown field "max_size_mb" in cache (allowed: enabled, ttl_days)`.
+> [!IMPORTANT]
+> **Removed keys** error out. `cache.max_size_mb` was removed in v0.9.1
+> and `config set cache.max_size_mb 100` now returns
+> `unknown field "max_size_mb" in cache (allowed: enabled, ttl_days)`.
 
 | Flag | Notes |
 |------|-------|

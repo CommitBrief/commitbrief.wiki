@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / doctor
+
 # `commitbrief doctor`
 
 Health-check the pipeline without running an actual review. Useful
@@ -78,3 +80,10 @@ build.
   review fires.
 - When troubleshooting any other command — narrows down which layer
   is broken.
+
+## See also
+
+- [setup](Setup-command) — fix a config that doctor flags.
+- [Troubleshooting](Troubleshooting) — diagnose specific failures.
+- [Exit codes](Exit-codes) — how doctor gates CI.
+- [Configuration files](Configuration-files) — the schema doctor validates.

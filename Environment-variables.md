@@ -1,3 +1,5 @@
+[Home](Home) / [Configuration](Home#configuration) / Environment variables
+
 # Environment variables
 
 CommitBrief reads the following environment variables. They override
@@ -70,3 +72,10 @@ For clarity — these are NOT environment-variable-driven:
   `<repo>/.commitbrief/cache/`.
 - Custom config directory: only the file location is overridable
   via `COMMITBRIEF_CONFIG`; the parent of the file is computed.
+
+## See also
+
+- [Configuration files](Configuration-files) — the YAML these env vars override.
+- [Global flags](Global-flags) — flags that override env vars.
+- [Localization](Localization) — `LANG` and locale handling.
+- [Providers](Providers) — provider credential variables.

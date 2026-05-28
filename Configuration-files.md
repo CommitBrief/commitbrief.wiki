@@ -1,3 +1,5 @@
+[Home](Home) / [Configuration](Home#configuration) / Configuration files
+
 # Configuration files
 
 CommitBrief uses a two-tier YAML configuration with field-level
@@ -65,8 +67,9 @@ cost:
   warn_threshold_usd: 0.50                   # prompt-or-abort if estimated cost > threshold; <=0 disables
 ```
 
-`cache.max_size_mb` was removed in v0.9.1; setting it now errors as
-`unknown field "max_size_mb" in cache (allowed: enabled, ttl_days)`.
+> [!IMPORTANT]
+> `cache.max_size_mb` was removed in v0.9.1; setting it now errors as
+> `unknown field "max_size_mb" in cache (allowed: enabled, ttl_days)`.
 
 ## Per-field reference
 
@@ -106,3 +109,10 @@ Three options:
 
 API keys are masked when printed by `commitbrief config show` and
 `commitbrief providers list`; they never appear in logs.
+
+## See also
+
+- [Environment variables](Environment-variables) — env overrides and precedence.
+- [Global flags](Global-flags) — flags that override config.
+- [Config command](Config-command) — read and set config keys.
+- [Providers](Providers) — per-provider settings reference.

@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / diff
+
 # `commitbrief diff <args...>`
 
 Run a review against an arbitrary git diff. The positional arguments
@@ -80,3 +82,10 @@ commitbrief diff abc1234
 # Combine git-side pathspec with CommitBrief's --dir filter.
 commitbrief diff HEAD~3 HEAD -- 'src/**' --dir src/handlers
 ```
+
+## See also
+
+- [Review](Review-command) — the default `--staged` / `--unstaged` path.
+- [remote pr](Remote-pr-command) — review a GitHub PR end-to-end.
+- [Filtering](Filtering) — how `--file` / `--dir` layer on top.
+- [Global flags](Global-flags) — flags shared with every command.

@@ -1,3 +1,5 @@
+[Home](Home) / [Reference](Home#reference) / Troubleshooting
+
 # Troubleshooting
 
 Symptoms and what they usually mean. For anything not on this
@@ -164,6 +166,7 @@ commitbrief list                        # full reference + current config summar
 
 ## See also
 
-- [Doctor command](Doctor-command)
-- [Dry-run command](Dry-run-command)
-- [List command](List-command)
+- [Doctor command](Doctor-command) — first-stop health check.
+- [Dry-run command](Dry-run-command) — inspect resolution and cost.
+- [List command](List-command) — full reference and config summary.
+- [Secret scanner](Secret-scanner) — the secrets-detected guard.

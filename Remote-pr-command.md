@@ -1,5 +1,8 @@
+[Home](Home) / [Commands](Home#commands) / remote pr
+
 # Command: `remote pr`
 
+> [!IMPORTANT]
 > Targeted at **v1.1.0**. See [ADR-0016] in the planning docs for the
 > design rationale.
 
@@ -82,3 +85,10 @@ posted, and everything below is capped at **10** comments. When `flag` is
 - The [`gh` CLI](https://cli.github.com) on `PATH`, authenticated
   (`gh auth login`).
 - An API provider configured (`commitbrief setup`).
+
+## See also
+
+- [diff](Diff-command) — review a local range instead of a PR.
+- [claude-cli / gemini-cli](Provider-CLI-tools) — why CLI providers are refused.
+- [Severity levels](Severity) — what `--request-changes-on` ranks against.
+- [setup](Setup-command) — configure the required API provider.

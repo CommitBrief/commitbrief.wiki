@@ -1,3 +1,5 @@
+[Home](Home) / [Output](Home#output) / COMMITBRIEF.md
+
 # `COMMITBRIEF.md`
 
 The team-shared review rules file. Sent to the LLM as the system
@@ -101,10 +103,11 @@ Add lint-style rules the model can enforce:
 
 ## Size considerations
 
-A `COMMITBRIEF.md` is sent on every review as part of the prompt.
-Past ~10k tokens (~40k characters) you pay noticeable input cost.
-Use `commitbrief compress` to losslessly shrink the file via the
-LLM — see [Compress command](Compress-command).
+> [!IMPORTANT]
+> A `COMMITBRIEF.md` is sent on every review as part of the prompt.
+> Past ~10k tokens (~40k characters) you pay noticeable input cost.
+> Use `commitbrief compress` to losslessly shrink the file via the
+> LLM — see [Compress command](Compress-command).
 
 ## What CommitBrief does NOT do with this file
 

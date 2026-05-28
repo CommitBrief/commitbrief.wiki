@@ -1,3 +1,5 @@
+[Home](Home) / [Reference](Home#reference) / Severity levels
+
 # Severity levels
 
 CommitBrief findings are tagged with one of five severity levels.

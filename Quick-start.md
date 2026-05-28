@@ -1,3 +1,5 @@
+[Home](Home) / [Getting started](Home#getting-started) / Quick start
+
 # Quick start
 
 Three steps from a fresh install to your first review.
@@ -94,3 +96,10 @@ findings to the system clipboard via OSC 52.
 - Pick a different default provider:
   `commitbrief providers use openai` (see
   [Providers command](Providers-command)).
+
+## See also
+
+- [Installation](Installation) — install the binary first.
+- [First-time setup](First-time-setup) — detailed setup flow.
+- [Review command](Review-command) — scopes and review options.
+- [Filtering](Filtering) — narrow which files get reviewed.

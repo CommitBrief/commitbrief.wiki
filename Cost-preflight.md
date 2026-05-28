@@ -1,3 +1,5 @@
+[Home](Home) / [Operations](Home#operations) / Cost preflight
+
 # Cost preflight
 
 Pre-send guard that estimates the dollar cost of a review and
@@ -93,11 +95,12 @@ commitbrief config set cost.warn_threshold_usd 0
 
 ## Interaction with `--yes`
 
-Since v0.9.1 (UC-06), `--yes` no longer bypasses the cost
-preflight. Users routinely wire `--yes` into CI to skip the
-`.commitbrief/` guard prompt, and we did not want that to also
-silently approve unbounded spend. Use `--no-cost-check`
-explicitly if you want bypass-on-CI semantics.
+> [!IMPORTANT]
+> Since v0.9.1 (UC-06), `--yes` no longer bypasses the cost
+> preflight. Users routinely wire `--yes` into CI to skip the
+> `.commitbrief/` guard prompt, and we did not want that to also
+> silently approve unbounded spend. Use `--no-cost-check`
+> explicitly if you want bypass-on-CI semantics.
 
 ## See also
 

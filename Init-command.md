@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / init
+
 # `commitbrief init`
 
 Scaffold the two review-rules files in the current repo.
@@ -66,3 +68,4 @@ commitbrief init --force
 - [`OUTPUT.md`](OUTPUT-md) — Go `text/template` format and helpers.
 - [Compress command](Compress-command) — shrink an existing
   `COMMITBRIEF.md` via the LLM.
+- [setup](Setup-command) — configure a provider before reviewing.

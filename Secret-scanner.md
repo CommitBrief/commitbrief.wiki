@@ -1,3 +1,5 @@
+[Home](Home) / [Operations](Home#operations) / Secret scanner
+
 # Secret scanner
 
 Pre-send guard that flags credential-shaped strings in the diff
@@ -48,9 +50,10 @@ When the scanner hits, stderr shows:
    Send to LLM anyway? [y/N]:
 ```
 
-The **matched substring is never printed** — only line numbers
-and pattern names. This keeps the secret out of stderr (and any
-CI log that captures it) even when the scanner fires.
+> [!IMPORTANT]
+> The **matched substring is never printed** — only line numbers
+> and pattern names. This keeps the secret out of stderr (and any
+> CI log that captures it) even when the scanner fires.
 
 ## Behavior matrix
 

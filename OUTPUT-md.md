@@ -1,3 +1,5 @@
+[Home](Home) / [Output](Home#output) / OUTPUT.md
+
 # `OUTPUT.md`
 
 A per-user [Go `text/template`](https://pkg.go.dev/text/template)

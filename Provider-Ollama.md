@@ -1,7 +1,11 @@
+[Home](Home) / [Providers](Home#providers) / Ollama
+
 # Provider: Ollama (local)
 
 Talks to a locally-running [Ollama](https://ollama.com/) instance.
-No API key, no per-token cost — but you supply the GPU/CPU time.
+
+> [!NOTE]
+> No API key, no per-token cost — but you supply the GPU/CPU time.
 
 ## Configuration
 

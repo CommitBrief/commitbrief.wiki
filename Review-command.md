@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / Review
+
 # Review (default command)
 
 When invoked without a subcommand, `commitbrief` runs a code review
@@ -123,3 +125,10 @@ commitbrief --provider gemini --model gemini-2.5-flash
 # Use the locally-installed Claude Code CLI as the backend.
 commitbrief --cli claude --staged
 ```
+
+## See also
+
+- [diff](Diff-command) — review arbitrary historic ranges.
+- [Global flags](Global-flags) — every flag this command inherits.
+- [Filtering](Filtering) — the full ignore + path-filter pipeline.
+- [Exit codes](Exit-codes) — precise `--fail-on` semantics.

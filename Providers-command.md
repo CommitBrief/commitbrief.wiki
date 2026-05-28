@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / providers
+
 # `commitbrief providers`
 
 Non-destructive operations on the provider/model configuration. The
@@ -41,10 +43,11 @@ the provider name (must be a registered provider — `anthropic`,
 commitbrief providers use openai
 ```
 
-If the chosen provider has no API key (and is not `ollama`), `use`
-emits a warning but proceeds. The active selection still updates;
-the next review will fail at the credentials check if you have not
-run `setup` for that provider.
+> [!IMPORTANT]
+> If the chosen provider has no API key (and is not `ollama`), `use`
+> emits a warning but proceeds. The active selection still updates;
+> the next review will fail at the credentials check if you have not
+> run `setup` for that provider.
 
 | Flag | Notes |
 |------|-------|
@@ -83,3 +86,10 @@ The built-in registry includes:
 - `mock` (test-only; registered but not user-relevant)
 
 See [Providers](Providers) for what each one needs and supports.
+
+## See also
+
+- [Providers](Providers) — what each provider needs and supports.
+- [Setup command](Setup-command) — write API keys for a provider.
+- [Configuration files](Configuration-files) — where the provider selection is stored.
+- [Doctor command](Doctor-command) — diagnose provider reachability and credentials.

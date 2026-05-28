@@ -1,0 +1,60 @@
+### [CommitBrief Wiki](Home)
+
+**Getting started**
+- [Installation](Installation)
+- [Quick start](Quick-start)
+- [First-time setup](First-time-setup)
+
+**Commands · reviewing**
+- [Review (default)](Review-command)
+- [`diff`](Diff-command)
+- [`remote pr`](Remote-pr-command)
+
+**Commands · setup**
+- [`init`](Init-command)
+- [`setup`](Setup-command)
+- [`config`](Config-command)
+- [`providers`](Providers-command)
+- [`doctor`](Doctor-command)
+
+**Commands · integration**
+- [`install-hook`](Install-hook-command)
+
+**Commands · inspect**
+- [`dry-run`](Dry-run-command)
+- [`list`](List-command)
+
+**Commands · maintenance**
+- [`compress`](Compress-command)
+- [`cache`](Cache-command)
+
+**Configuration**
+- [Configuration files](Configuration-files)
+- [Environment variables](Environment-variables)
+- [Global flags](Global-flags)
+- [Filtering](Filtering)
+
+**Providers**
+- [Overview](Providers)
+- [Anthropic](Provider-Anthropic)
+- [OpenAI](Provider-OpenAI)
+- [Gemini](Provider-Gemini)
+- [Ollama](Provider-Ollama)
+- [CLI tools](Provider-CLI-tools)
+
+**Output**
+- [Output formats](Output-formats)
+- [`COMMITBRIEF.md`](COMMITBRIEF-md)
+- [`OUTPUT.md`](OUTPUT-md)
+- [JSON schema v1](JSON-schema)
+
+**Operations**
+- [Cache behavior](Cache)
+- [Secret scanner](Secret-scanner)
+- [Cost preflight](Cost-preflight)
+- [Exit codes](Exit-codes)
+
+**Reference**
+- [Severity levels](Severity)
+- [Localization](Localization)
+- [Troubleshooting](Troubleshooting)

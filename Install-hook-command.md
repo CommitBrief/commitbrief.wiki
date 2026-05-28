@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / install-hook
+
 # `commitbrief install-hook`
 
 Drop a small shell script at `.git/hooks/<name>` that runs
@@ -28,8 +30,9 @@ not supported.
 | `--hook=<name>` | Which hook to install. Default `pre-commit`. Must be one of `pre-commit`, `commit-msg`, `pre-push`. |
 | `--uninstall` | Remove a hook previously written by `install-hook`. Refuses to touch a hook that does not carry our generated-marker comment. |
 
-The global `--yes` flag allows overwriting an existing hook file
-(the previous contents are backed up to `<name>.bak.<timestamp>`).
+> [!CAUTION]
+> The global `--yes` flag allows overwriting an existing hook file
+> (the previous contents are backed up to `<name>.bak.<timestamp>`).
 
 ## Embedded absolute path (UC-27)
 

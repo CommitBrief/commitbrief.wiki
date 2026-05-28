@@ -1,3 +1,5 @@
+[Home](Home) / [Providers](Home#providers) / OpenAI
+
 # Provider: OpenAI
 
 Direct HTTPS API integration with `api.openai.com`.
@@ -64,6 +66,6 @@ ADR-0014 §1 for the full contract.
 
 ## See also
 
-- [Providers](Providers) — overview.
-- [Cost preflight](Cost-preflight)
-- [JSON schema](JSON-schema)
+- [Providers](Providers) — overview + comparison.
+- [Cost preflight](Cost-preflight) — how the estimate is computed.
+- [JSON schema](JSON-schema) — the v1 findings schema.

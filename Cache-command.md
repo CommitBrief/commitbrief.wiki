@@ -1,3 +1,5 @@
+[Home](Home) / [Commands](Home#commands) / cache
+
 # `commitbrief cache`
 
 Inspect and manage the local response cache. Two subcommands:
@@ -24,7 +26,8 @@ See [Cache](Cache) for the on-disk format and TTL behavior.
 
 ## `cache clear`
 
-Delete every cached entry for the current repo.
+> [!CAUTION]
+> Delete every cached entry for the current repo.
 
 ```
 commitbrief cache clear
@@ -100,3 +103,5 @@ commitbrief cache clear --yes
 
 - [Cache](Cache) — entry format + TTL semantics + cache-hit reporting.
 - [Review command](Review-command) — `--no-cache` to bypass per-invocation.
+- [Dry-run command](Dry-run-command) — shows the cache key for a review.
+- [Configuration files](Configuration-files) — where per-repo state lives.
