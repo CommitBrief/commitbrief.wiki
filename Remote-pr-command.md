@@ -103,6 +103,12 @@ the `Posted X/Y comments` summary.
   post → submit) render as the same animated tree the local `review`
   command uses on a TTY, and degrade to one line per stage transition in
   non-TTY/CI logs. `--quiet` suppresses it entirely.
+- **Standard review context lines.** The same informational lines the
+  local `review` prints surround the run: a header
+  (`commitbrief vX · provider: name/model · cache: …`) above the tree, an
+  `analyzing N files · X added · Y removed` status line inside it, and a
+  footer (`✓ Done in … · N findings · T tokens · $cost`) below it. These
+  are identical across every review command type.
 
 ## Requirements
 
