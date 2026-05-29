@@ -72,6 +72,8 @@ guard:
   secret_scan: true                          # false disables the credential scanner
 cost:
   warn_threshold_usd: 0.50                   # prompt-or-abort if estimated cost > threshold; <=0 disables
+command:
+  default: ""                                # args for a bare `commitbrief`; empty = --staged (e.g. "--unstaged --cli gemini")
 ```
 
 > [!NOTE]
@@ -99,6 +101,7 @@ cost:
 | `cache.max_size_mb` | int | `0` | On-disk cache cap in MiB. Cannot be negative. `0` = unlimited. When `>0`, each write that pushes the cache past the cap evicts the oldest entries first (the just-written entry is never evicted). Inspect with `cache stats` / `cache inspect`. |
 | `guard.secret_scan` | bool | `true` | `false` disables the pre-send credential scanner entirely. |
 | `cost.warn_threshold_usd` | float | `0.50` | Cost ceiling above which the preflight prompts (TTY) or aborts (non-TTY). `0` or negative disables. |
+| `command.default` | string | `""` | Argument string applied to a **bare** `commitbrief` (no args) — e.g. `--unstaged --cli gemini`. Bypassed the moment any flag/subcommand is passed. Empty = built-in `--staged`. Whitespace-split; no shell quoting. |
 
 ## Editing the files
 

@@ -42,6 +42,7 @@ commitbrief config get providers.anthropic.model
 commitbrief config get output.lang
 commitbrief config get cache.ttl_days
 commitbrief config get cache.max_size_mb
+commitbrief config get command.default
 commitbrief config get guard.secret_scan
 commitbrief config get cost.warn_threshold_usd
 ```
@@ -61,6 +62,9 @@ commitbrief config set output.lang tr
 commitbrief config set cache.ttl_days 14
 commitbrief config set cache.max_size_mb 50
 commitbrief config set cache.enabled false
+# command.default's value starts with `-`, so pass `--` first (or just
+# edit config.yml directly — often easier for a string of flags):
+commitbrief config set -- command.default "--unstaged --cli gemini"
 commitbrief config set guard.secret_scan true
 commitbrief config set cost.warn_threshold_usd 2.5
 ```
