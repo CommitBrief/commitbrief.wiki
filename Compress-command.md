@@ -66,8 +66,13 @@ confirmation when `--out` and `--dry-run` are not in play.
 
 ## Output
 
+The `Compressing …` line is a staged-tree progress stage (the same display
+the `review` command uses): it animates on a TTY, prints one line per
+transition in non-TTY/CI logs, and is suppressed by `--quiet`. The result
+block below it goes to stdout.
+
 ```
-Compressing /repo/COMMITBRIEF.md with provider=anthropic model=claude-opus-4-7 level=balanced …
+⏺ Compressing /repo/COMMITBRIEF.md with provider=anthropic model=claude-opus-4-7 level=balanced …
 Original:   8421 chars / ~2105 tokens
 Compressed: 4123 chars / ~1030 tokens
 Reduction:  51.0% (1075 tokens)
