@@ -1,11 +1,11 @@
 [Home](Home) / [Providers](Home#providers) / CLI tools
 
-# Provider: `claude-cli` and `gemini-cli`
+# Provider: `claude-cli`, `gemini-cli`, and `codex-cli`
 
 CLI-tool-backed providers reuse the user's locally-installed
-Claude Code (`claude`) or Gemini CLI (`gemini`) as the review
-backend. CommitBrief invokes the binary as a subprocess and streams
-its stdout back to the user. No HTTPS calls from CommitBrief
+Claude Code (`claude`), Gemini CLI (`gemini`), or Codex CLI (`codex`)
+as the review backend. CommitBrief invokes the binary as a subprocess
+and streams its stdout back to the user. No HTTPS calls from CommitBrief
 itself — your existing subscription handles auth and billing.
 
 The review block is bracketed at the top and bottom with a
@@ -38,11 +38,13 @@ CommitBrief; findings in the middle are separated by the model.
 ## Configuration
 
 ```yaml
-provider: claude-cli      # or gemini-cli
+provider: claude-cli      # or gemini-cli / codex-cli
 providers:
   claude-cli:
     model: ""             # ignored — Claude Code manages its own selection
   gemini-cli:
+    model: ""
+  codex-cli:
     model: ""
 ```
 
@@ -55,6 +57,7 @@ The dedicated shorthand:
 ```sh
 commitbrief --cli claude --staged
 commitbrief --cli gemini --staged
+commitbrief --cli codex --staged
 ```
 
 Equivalent to:
@@ -62,12 +65,14 @@ Equivalent to:
 ```sh
 commitbrief --provider claude-cli --staged
 commitbrief --provider gemini-cli --staged
+commitbrief --provider codex-cli --staged
 ```
 
 ## Binary detection
 
 - `claude-cli` → expects `claude` on PATH (Anthropic's Claude Code).
 - `gemini-cli` → expects `gemini` on PATH (Google's Gemini CLI).
+- `codex-cli` → expects `codex` on PATH (OpenAI's Codex CLI).
 
 `commitbrief doctor` runs a per-provider connection ping that
 includes resolving the binary path and invoking
@@ -78,13 +83,21 @@ doctor table.
 
 Both providers wrap a single `Spec` from the `clireview` package:
 
-| Field | Anthropic (claude-cli) | Gemini (gemini-cli) |
-|-------|------------------------|---------------------|
-| Binary | `claude` | `gemini` |
-| Prompt transport | stdin (`-p -`) — UC-24 since v0.9.2 | argv (`-p <prompt>`) |
-| Response format | `--output-format text` | (default plain text) |
-| Version probe | `claude --version` | `gemini --version` |
-| Per-call timeout | 5 minutes | 5 minutes |
+| Field | Anthropic (claude-cli) | Gemini (gemini-cli) | OpenAI (codex-cli) |
+|-------|------------------------|---------------------|--------------------|
+| Binary | `claude` | `gemini` | `codex` |
+| Prompt transport | stdin (`-p -`) — UC-24 since v0.9.2 | argv (`-p <prompt>`) | argv (`exec <prompt>`) |
+| Response format | `--output-format text` | (default plain text) | `exec --sandbox read-only --skip-git-repo-check` (headless, read-only) |
+| Version probe | `claude --version` | `gemini --version` | `codex --version` |
+| Per-call timeout | 5 minutes | 5 minutes | 5 minutes |
+
+> **codex-cli note:** Codex is an *agentic* CLI, so it is driven via its
+> non-interactive `codex exec` subcommand with a `--sandbox read-only`
+> pin — a review must never let it modify the working tree. Its final
+> message streams through verbatim like the other CLI providers. The exact
+> `exec` flags are validated against a live `codex` binary under
+> `make test-live`; if your Codex CLI version differs, the one-shot
+> invocation lives in `internal/provider/codex-cli/codex_cli.go`.
 
 The combined system+user prompt is built the same way as for API
 providers (system message wraps `<project_rules>` XML, user message

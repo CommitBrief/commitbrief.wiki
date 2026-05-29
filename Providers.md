@@ -17,6 +17,7 @@ provider is registered for tests and not user-relevant.
 | `ollama` | HTTPS API (local) | not needed | [Ollama](Provider-Ollama) |
 | `claude-cli` | host-CLI subprocess | not needed (uses Claude Code's auth) | [CLI tools](Provider-CLI-tools) |
 | `gemini-cli` | host-CLI subprocess | not needed (uses Gemini CLI's auth) | [CLI tools](Provider-CLI-tools) |
+| `codex-cli` | host-CLI subprocess | not needed (uses Codex CLI's auth) | [CLI tools](Provider-CLI-tools) |
 
 ## Picking a provider
 
@@ -62,6 +63,7 @@ of a dollar figure.
 | `ollama` | `ollama` runtime running on `base_url` | `<base_url>` (default `http://localhost:11434`) |
 | `claude-cli` | `claude` (Claude Code) | (subprocess, no HTTPS from CommitBrief) |
 | `gemini-cli` | `gemini` (Google Gemini CLI) | (subprocess, no HTTPS from CommitBrief) |
+| `codex-cli` | `codex` (OpenAI Codex CLI) | (subprocess, no HTTPS from CommitBrief) |
 
 For Ollama, the binary running the server is detected via the
 `base_url` (default `http://localhost:11434`). The Ollama daemon

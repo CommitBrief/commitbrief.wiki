@@ -77,9 +77,9 @@ the `Posted X/Y comments` summary.
 
 ## Behavior notes
 
-- **API providers only.** `claude-cli` / `gemini-cli` are refused at
-  preflight — they emit prose, not the structured findings this command
-  needs. See [`claude-cli` / `gemini-cli`](Provider-CLI-tools).
+- **API providers only.** `claude-cli` / `gemini-cli` / `codex-cli` are
+  refused at preflight — they emit prose, not the structured findings this
+  command needs. See [CLI tools](Provider-CLI-tools).
 - **`--fail-on` is ignored** (with a warning). The GitHub verdict
   replaces the exit-code gate; the process exits `0` on a successful
   review submission and non-zero only on a real error.
@@ -119,6 +119,6 @@ the `Posted X/Y comments` summary.
 ## See also
 
 - [diff](Diff-command) — review a local range instead of a PR.
-- [claude-cli / gemini-cli](Provider-CLI-tools) — why CLI providers are refused.
+- [CLI tools](Provider-CLI-tools) — why CLI providers (claude-cli / gemini-cli / codex-cli) are refused.
 - [Severity levels](Severity) — what `--request-changes-on` ranks against.
 - [setup](Setup-command) — configure the required API provider.

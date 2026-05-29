@@ -41,7 +41,7 @@ ignore layers. See [Filtering](Filtering).
 |------|------|---------|-------|
 | `--provider <name>` | string | (from config) | Override configured provider for this invocation. Mutually exclusive with `--cli`. |
 | `--model <name>` | string | (from config) | Override configured model for this invocation. |
-| `--cli <claude\|gemini>` | string | (none) | Shorthand for `--provider claude-cli` / `--provider gemini-cli`. Mutually exclusive with `--provider`, `--json`, `--markdown` (UC-07). |
+| `--cli <claude\|gemini\|codex>` | string | (none) | Shorthand for `--provider claude-cli` / `gemini-cli` / `codex-cli`. Mutually exclusive with `--provider`, `--json`, `--markdown` (UC-07). |
 
 ## Cache + guards
 

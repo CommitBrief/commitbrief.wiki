@@ -83,7 +83,7 @@ provider of your choice.
 - [Google Gemini](Provider-Gemini)
 - [DeepSeek / Mistral / Cohere](Provider-OpenAI-compatible) — OpenAI-compatible APIs.
 - [Ollama (local)](Provider-Ollama)
-- [`claude-cli` / `gemini-cli`](Provider-CLI-tools) — host-CLI-backed providers.
+- [`claude-cli` / `gemini-cli` / `codex-cli`](Provider-CLI-tools) — host-CLI-backed providers.
 
 ## Output
 
