@@ -42,6 +42,7 @@ ignore layers. See [Filtering](Filtering).
 | `--provider <name>` | string | (from config) | Override configured provider for this invocation. Mutually exclusive with `--cli`. |
 | `--model <name>` | string | (from config) | Override configured model for this invocation. |
 | `--cli <claude\|gemini\|codex>` | string | (none) | Shorthand for `--provider claude-cli` / `gemini-cli` / `codex-cli`. Mutually exclusive with `--provider`, `--json`, `--markdown` (UC-07). |
+| `--with-context` | bool | false | **CLI providers only.** Let the host CLI read project files beyond the diff (read-only, in the repo root) to ground the review (ADR-0017). Errors with an API provider. Prints a security caution each run — the agent may read files outside the diff (incl. untracked secrets) and the pre-send secret scan covers the diff only. See [Provider: CLI tools](Provider-CLI-tools#project-context---with-context). |
 
 ## Cache + guards
 

@@ -104,6 +104,48 @@ providers (system message wraps `<project_rules>` XML, user message
 contains the diff). The two halves are joined with `\n\n` and sent
 as a single prompt.
 
+## Project context (`--with-context`)
+
+By default a review sees only the diff. With `--with-context` (ADR-0017)
+the agentic host CLI is allowed to read other files in the repository —
+callers of the changed code, type and interface definitions, sibling
+modules, the project's own conventions and docs — to ground its review in
+how the change fits the wider codebase. The diff stays the subject of the
+review; the rest is background. The flag is **CLI-providers-only**: an API
+provider has no filesystem and the flag errors there, pointing you at
+`--cli`.
+
+In context mode the host CLI runs **read-only** (it never modifies your
+tree) and with its working directory pinned to the repository root so its
+relative reads resolve there. The per-CLI flags (confirmed by a live
+smoke on 2026-05-29):
+
+| CLI | Diff-only (default) | `--with-context` adds |
+|-----|---------------------|-----------------------|
+| claude-cli | `-p - --output-format text` | `--allowedTools Read,Grep,Glob` (comma-separated; `-p` mode has no tools by default) |
+| gemini-cli | `-p <prompt>` | `--approval-mode plan --skip-trust` (plan = read-only; skip-trust avoids the untrusted-dir downgrade) |
+| codex-cli | `exec --sandbox read-only --skip-git-repo-check <prompt>` | *(unchanged — the read-only sandbox already permits reads)* |
+
+Write and network-mutation capabilities are never granted in either mode.
+
+> [!CAUTION]
+> **Security boundary.** With `--with-context` the agent decides which
+> files to open, so file contents **beyond the diff** — including
+> untracked secrets (`.env`, key files) and `.commitbrief/` config — can
+> reach the host CLI's backend (Anthropic / OpenAI / Google), billed to
+> your subscription. The pre-send secret scanner and the
+> `.commitbrief/**` guard cover the **diff only**, not files the agent
+> reads autonomously. A read-only sandbox blocks *writes*, not the model
+> reading a file into its reasoning. CommitBrief prints a one-line
+> caution on every `--with-context` run; the flag itself is your consent.
+> Use it on repositories you trust. See [ADR-0017] in the project docs.
+
+Caching: a `--with-context` run and a diff-only run on the same diff are
+stored under **distinct cache keys**, so they never replay each other.
+Note that context-mode results depend on files outside the diff, so an
+unchanged diff can yield a stale hit when neighbouring files change;
+TTL bounds this and `--no-cache` is the escape (see [Cache](Cache)).
+
 ## Why stdin for claude-cli (UC-24)
 
 Mid-to-large diffs combined with rules content frequently exceed
