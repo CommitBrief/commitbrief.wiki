@@ -55,6 +55,26 @@ When `flag` is `critical` or `high`: all critical/high findings are
 posted, and everything below is capped at **10** comments. When `flag` is
 `medium` or `low`: every finding at or above `flag` is posted, no cap.
 
+## How comments are placed
+
+Each finding is anchored to the side of the diff its line actually lives
+on: `RIGHT` (the new file) for added and context lines, `LEFT` (the old
+file) for removed lines. CommitBrief builds this mapping from the parsed
+diff before posting, so a finding about deleted code lands on the deleted
+line instead of being rejected.
+
+To keep the line numbers accurate, the diff handed to the model is
+prefixed with the line number each comment would attach to (`<n>| ` in
+front of every changed line), so the model copies the number instead of
+counting it.
+
+A finding whose line still falls **outside the diff** — or whose POST is
+rejected by GitHub — is **not dropped**. It is appended to the
+review-level summary under a "Findings that could not be attached to a
+specific line" heading, so you still see it. A
+`N finding(s) could not be anchored…` line is printed to stderr alongside
+the `Posted X/Y comments` summary.
+
 ## Behavior notes
 
 - **API providers only.** `claude-cli` / `gemini-cli` are refused at
@@ -73,12 +93,16 @@ posted, and everything below is capped at **10** comments. When `flag` is
   retries once; if it moves again it aborts (`PR too volatile`) without
   submitting a review.
 - **Per-comment failures are tolerated.** A comment that GitHub rejects
-  (e.g. a line not in the diff → 422) is logged and skipped; the review
-  verdict still submits, and a `Posted X/Y comments, Z failed` summary is
-  printed.
+  is logged, counted, and the finding is moved to the review summary (see
+  "How comments are placed"); the review verdict still submits, and a
+  `Posted X/Y comments, Z failed` summary is printed.
 - **Posted text is English.** Comment and verdict bodies are fixed
   English (PRs are read by mixed-locale teams); only local stderr
   progress/error lines are localized.
+- **Staged progress display.** The pipeline stages (fetch → review →
+  post → submit) render as the same animated tree the local `review`
+  command uses on a TTY, and degrade to one line per stage transition in
+  non-TTY/CI logs. `--quiet` suppresses it entirely.
 
 ## Requirements
 
