@@ -31,11 +31,47 @@ a full URL.
 
 | Flag | Default | Effect |
 |---|---|---|
-| `--request-changes-on <sev>` | `critical` | Severity at or above which the verdict becomes `request-changes` instead of `comment`. One of `critical`, `high`, `medium`, `low`. `info` is rejected (you cannot request changes on an info-only review). |
+| `--request-changes-on <sev>` | `critical` | Severity at or above which the verdict becomes `request-changes` instead of `comment`. One of `critical`, `high`, `medium`, `low`. `info` is rejected (you cannot request changes on an info-only review). Ignored under `--no-post`. |
 | `--repo <owner/repo>` | (git context) | Target repository. Overrides discovery from the current git remote; required when you are not inside the repo. |
+| `--no-post` | `false` | Review the PR diff and print **locally** — write nothing to GitHub. See [Read-only mode](#read-only-mode---no-post) below. |
 
 Inherited globals that apply: `--provider` / `--model` / `--lang`,
-`--no-cache`, `--allow-secrets`, `--verbose` / `--quiet`.
+`--no-cache`, `--allow-secrets`, `--verbose` / `--quiet`. Under
+`--no-post` the local-render globals also apply (see below).
+
+## Read-only mode (`--no-post`)
+
+`commitbrief remote pr <ID> --no-post` uses the PR diff purely as a review
+source and renders to your terminal **exactly like a local review** — it
+writes nothing back to GitHub (no inline comments, no verdict). Use it to
+triage a PR, pipe findings into another tool, or review with a CLI
+provider.
+
+Because the output is local rather than GitHub, the flags that normal
+`remote pr` rejects all apply:
+
+```sh
+commitbrief remote pr 42 --no-post                     # cards in your terminal
+commitbrief remote pr 42 --no-post --json | jq .
+commitbrief remote pr 42 --no-post --output review.md
+commitbrief remote pr 42 --no-post --cli gemini        # CLI provider, no API key
+commitbrief remote pr 42 --no-post --fail-on=high      # exit-code gate
+```
+
+| Aspect | Posting mode (default) | `--no-post` |
+|---|---|---|
+| GitHub writes | inline comments + verdict | **none** |
+| Output | GitHub | terminal (`--json`/`--markdown`/`--output`/`--copy`/`--compact`) |
+| Providers | API only | API **or** CLI (`--cli`) |
+| `--fail-on` | ignored (verdict replaces it) | **applies** (exit code) |
+| `--request-changes-on` | drives the verdict | ignored (noted) |
+| Self-PR | blocked by GitHub | **allowed** (nothing is submitted) |
+| Cache | not used | **used** (diff-hash, like local review) |
+
+`--with-context` is not combined with `--no-post` (it would read your
+local working tree, which need not match the PR's branch); it is
+noted-and-ignored if set. Still needs `gh` installed and authenticated —
+the diff is fetched through it.
 
 ## Verdict
 
@@ -77,16 +113,23 @@ the `Posted X/Y comments` summary.
 
 ## Behavior notes
 
+The notes below describe the **posting** mode. `--no-post` inverts most
+of them — see [Read-only mode](#read-only-mode---no-post).
+
 - **API providers only.** `claude-cli` / `gemini-cli` / `codex-cli` are
   refused at preflight — they emit prose, not the structured findings this
-  command needs. See [CLI tools](Provider-CLI-tools).
+  command needs. See [CLI tools](Provider-CLI-tools). *(Lifted under
+  `--no-post`.)*
 - **`--fail-on` is ignored** (with a warning). The GitHub verdict
   replaces the exit-code gate; the process exits `0` on a successful
-  review submission and non-zero only on a real error.
+  review submission and non-zero only on a real error. *(Applies under
+  `--no-post`.)*
 - **`--json` / `--markdown` / `--output` / `--copy` / `--compact` are
   rejected** — the output channel is GitHub, not a local renderer.
+  *(All apply under `--no-post`.)*
 - **Self-PR is blocked.** GitHub does not allow you to review your own
-  PR; CommitBrief rejects it before fetching the diff.
+  PR; CommitBrief rejects it before fetching the diff. *(Allowed under
+  `--no-post` — nothing is submitted.)*
 - **Pre-send guards run in warn-only mode.** The secret scanner warns but
   does not abort (it's the PR author's code, not your local config).
 - **Race-safe.** If the PR head moves while the review runs, CommitBrief
