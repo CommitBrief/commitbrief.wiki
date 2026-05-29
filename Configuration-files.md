@@ -70,6 +70,7 @@ cache:
   max_size_mb: 0                             # on-disk cap; 0 = unlimited; >0 evicts oldest entries past the cap
 guard:
   secret_scan: true                          # false disables the credential scanner
+  token_preflight: false                      # opt-in: confirm/abort when the prompt overflows the model's context window
 cost:
   warn_threshold_usd: 0.50                   # prompt-or-abort if estimated cost > threshold; <=0 disables
 command:
@@ -100,6 +101,7 @@ command:
 | `cache.ttl_days` | int | `7` | Entry expiry in days. Cannot be negative. `0` → `cache.DefaultTTL` (7 days). |
 | `cache.max_size_mb` | int | `0` | On-disk cache cap in MiB. Cannot be negative. `0` = unlimited. When `>0`, each write that pushes the cache past the cap evicts the oldest entries first (the just-written entry is never evicted). Inspect with `cache stats` / `cache inspect`. |
 | `guard.secret_scan` | bool | `true` | `false` disables the pre-send credential scanner entirely. |
+| `guard.token_preflight` | bool | `false` | Opt-in. When `true`, a review whose estimated prompt (chars/4 heuristic) exceeds the provider's context window prompts for confirmation on a TTY, or aborts non-interactively, before the paid call — instead of a raw provider 400. Off by default so a heuristic false positive never blocks an unguarded review (ADR-0003). |
 | `cost.warn_threshold_usd` | float | `0.50` | Cost ceiling above which the preflight prompts (TTY) or aborts (non-TTY). `0` or negative disables. |
 | `command.default` | string | `""` | Argument string applied to a **bare** `commitbrief` (no args) — e.g. `--unstaged --cli gemini`. Bypassed the moment any flag/subcommand is passed. Empty = built-in `--staged`. Whitespace-split; no shell quoting. |
 

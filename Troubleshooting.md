@@ -56,6 +56,35 @@ is a TTY but the surrounding tooling is rendering it wrong.
 you want the logo off in your terminal entirely, use
 `NO_COLOR=1 commitbrief` (the gate fails closed under NO_COLOR).
 
+## Progress spinner repeats "Searching for changes…" (or any stage) on a new line every frame
+
+The animated progress renderer redraws in place by moving the cursor up
+N lines (`ESC[nA`). Two things break that and make a stage line repeat
+forever instead of overwriting:
+
+1. **A line wider than the terminal wraps** to multiple physical rows, so
+   the cursor-up under-counts and the top line is left behind every frame.
+   The long `--with-context` security-warning line is the usual trigger.
+   CommitBrief now clips rendered lines to the terminal width so they
+   never wrap — fixed in current builds.
+2. **`TERM=dumb`** (emacs `M-x shell`, some IDE consoles, bare ptys)
+   reports as a TTY but ignores cursor escapes entirely. CommitBrief now
+   demotes those to plain mode (one line per stage).
+
+It only *looks* like an infinite loop — the work underneath (often a slow
+`--with-context` agent call at the "Thinking…" stage, capped at 5 min) is
+running normally. If you still see flooding on your terminal:
+
+**Workaround (works on any version):** disable the animation —
+`commitbrief --color never …` or `NO_COLOR=1 commitbrief …`. Both switch
+to one-line-per-stage output that never floods. `--quiet` (`-q`) silences
+progress entirely.
+
+If `--color never` stops the flood but your `$TERM` is *not* `dumb`,
+please open an issue with your terminal name and `echo $TERM` — your
+terminal likely mishandles cursor-up escapes and we can add it to the
+demotion list.
+
 ## `gosec` / `i18n-deadkey-check` failure in CI
 
 CI surfaces a finding from one of CommitBrief's own quality

@@ -51,6 +51,7 @@ ignore layers. See [Filtering](Filtering).
 | `--no-cache` | bool | false | Bypass cache (read AND write). Forces a fresh provider call. |
 | `--allow-secrets` | bool | false | Bypass the pre-send secret scanner. Use with care. |
 | `--no-cost-check` | bool | false | Skip the pre-send cost estimate prompt. |
+| `--show-prompt` | bool | false | Print the exact system + user prompt that would be sent to the model, then exit. **No provider call, no cache lookup, no cost.** Reflects every prompt-shaping flag (scope, `--with-context`, `--cli` / `--provider`, `--lang`) and honours `--output`. A transparency inspector for "what exactly leaves my machine?" — fuller than `dry-run`, which shows only metadata. |
 | `--yes` (`-y`) | bool | false | Auto-confirm prompts (pre-send `.commitbrief/` guard, init overwrite, cache clear). Since v0.9.1, `--yes` does **not** bypass the secret scanner or cost preflight — use the dedicated flags above. |
 
 ## CI gating
