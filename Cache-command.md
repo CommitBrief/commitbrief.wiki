@@ -2,11 +2,13 @@
 
 # `commitbrief cache`
 
-Inspect and manage the local response cache. Two subcommands:
+Inspect and manage the local response cache. Four subcommands:
 
 ```
 commitbrief cache clear
 commitbrief cache prune [flags]
+commitbrief cache stats
+commitbrief cache inspect <key> [--show-content]
 ```
 
 The parent command does nothing on its own.
@@ -82,6 +84,66 @@ Pruned 87 entr(y/ies) (1.2 MB); 213 remain.
 The numbers refer to candidates within the provider/model filter
 (or all entries when those flags are unset). Entries outside the
 filter are untouched and not counted in the survivor total.
+
+## `cache stats`
+
+Read-only summary of the cache: total entries and bytes, the oldest and
+newest entry timestamps, the configured size limit, and a
+per-provider/model breakdown.
+
+```
+commitbrief cache stats
+```
+
+```
+Cache: 142 entr(y/ies), 2.4 MB at /repo/.commitbrief/cache.
+Oldest 2026-05-20T08:14:02Z · newest 2026-05-28T19:41:55Z.
+Size limit: unlimited (set cache.max_size_mb to bound).
+
+By provider/model:
+  anthropic    claude-opus-4-7               128  2.2 MB
+  openai       gpt-4o                         14  220.0 KB
+```
+
+When `cache.max_size_mb` is set, the size-limit line reflects it (e.g.
+`Size limit: 50.0 MB (cache.max_size_mb=50)`). When the cache is empty,
+the command prints `No cached entries (looked in <path>).` and exits 0.
+
+## `cache inspect`
+
+Dump one entry's metadata by its cache key — the SHA-256 shown by
+`--verbose` and `dry-run`. The `.json` suffix is optional.
+
+```
+commitbrief cache inspect <key>
+commitbrief cache inspect <key> --show-content
+```
+
+```
+Key:       3f9a…
+Provider:  anthropic
+Model:     claude-opus-4-7
+Lang:      en
+Created:   2026-05-26T01:23:45Z
+TTL:       604800s (expires 2026-06-02T01:23:45Z, fresh)
+Format:    json
+Size:      3.4 KB
+Tokens:    input=4231 output=1503 cached=0
+Diff hash: sha256:abc…
+```
+
+The cached review body is omitted unless `--show-content` is passed.
+An unknown key prints `No cache entry with key "<key>" (looked in
+<path>).` and exits 0.
+
+## Size-bounded eviction
+
+Set `cache.max_size_mb` (an integer > 0) in config to bound the on-disk
+cache. After each cache write, if the directory exceeds the limit the
+oldest entries (by created-at) are evicted oldest-first until it fits;
+the entry just written is never evicted, so a single entry larger than
+the cap survives over-budget. The default `0` means unlimited — `cache
+prune` stays the manual stand-in. See [Configuration files](Configuration-files).
 
 ## Examples
 

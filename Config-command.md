@@ -41,6 +41,7 @@ commitbrief config get provider
 commitbrief config get providers.anthropic.model
 commitbrief config get output.lang
 commitbrief config get cache.ttl_days
+commitbrief config get cache.max_size_mb
 commitbrief config get guard.secret_scan
 commitbrief config get cost.warn_threshold_usd
 ```
@@ -58,6 +59,7 @@ commitbrief config set providers.anthropic.api_key sk-ant-xxxx
 commitbrief config set providers.gemini.model gemini-2.5-flash
 commitbrief config set output.lang tr
 commitbrief config set cache.ttl_days 14
+commitbrief config set cache.max_size_mb 50
 commitbrief config set cache.enabled false
 commitbrief config set guard.secret_scan true
 commitbrief config set cost.warn_threshold_usd 2.5
@@ -65,14 +67,16 @@ commitbrief config set cost.warn_threshold_usd 2.5
 
 **Booleans** accept `true|false`, `yes|no`, `1|0`, `on|off`.
 
-**Numeric** fields validate range (e.g. `cache.ttl_days` cannot be
-negative). An invalid value surfaces the validation error and does
-not modify the file.
+**Numeric** fields validate range (e.g. `cache.ttl_days` and
+`cache.max_size_mb` cannot be negative). An invalid value surfaces the
+validation error and does not modify the file.
 
-> [!IMPORTANT]
-> **Removed keys** error out. `cache.max_size_mb` was removed in v0.9.1
-> and `config set cache.max_size_mb 100` now returns
-> `unknown field "max_size_mb" in cache (allowed: enabled, ttl_days)`.
+> [!NOTE]
+> `cache.max_size_mb` returned as a real key in **v1.3.0** (size-bounded
+> eviction; `0` = unlimited). It had been removed in v0.9.1 as dead
+> config; the v1.3.0 key is read on the Put path. Unknown keys still
+> error, e.g. `unknown field "bogus" in cache (allowed: enabled,
+> ttl_days, max_size_mb)`.
 
 | Flag | Notes |
 |------|-------|

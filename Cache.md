@@ -93,6 +93,17 @@ An entry whose `created_at + ttl < now()` is treated as a miss; it
 is not auto-deleted on miss (cleanup is `commitbrief cache prune`'s
 job). `cache.ttl_days: 0` falls back to `DefaultTTL = 7 days`.
 
+## Size-bounded eviction
+
+`cache.max_size_mb` (int, default `0` = unlimited) bounds the on-disk
+cache. When set `>0`, every cache write that pushes the directory over
+the cap evicts the oldest entries (by `created_at`, mtime fallback)
+oldest-first until the total fits. The entry just written is never
+evicted, so a single entry larger than the cap survives over-budget.
+This is automatic; `commitbrief cache prune` remains the manual,
+window-based alternative. Inspect current usage with `commitbrief cache
+stats` and a single entry with `commitbrief cache inspect <key>`.
+
 ## Disable the cache entirely
 
 `cache.enabled: false` in config skips both reads and writes. No

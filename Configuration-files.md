@@ -67,15 +67,17 @@ output:
 cache:
   enabled: true                              # false skips cache lookups + writes entirely
   ttl_days: 7                                # entry expiry; 0 falls back to DefaultTTL = 7 days
+  max_size_mb: 0                             # on-disk cap; 0 = unlimited; >0 evicts oldest entries past the cap
 guard:
   secret_scan: true                          # false disables the credential scanner
 cost:
   warn_threshold_usd: 0.50                   # prompt-or-abort if estimated cost > threshold; <=0 disables
 ```
 
-> [!IMPORTANT]
-> `cache.max_size_mb` was removed in v0.9.1; setting it now errors as
-> `unknown field "max_size_mb" in cache (allowed: enabled, ttl_days)`.
+> [!NOTE]
+> `cache.max_size_mb` returned as a real key in **v1.3.0** (size-bounded
+> eviction). It was removed in v0.9.1 as dead config; the v1.3.0 key is
+> read on the Put path. `0` (the default) keeps the cache unlimited.
 
 ## Per-field reference
 
@@ -94,6 +96,7 @@ cost:
 | `output.color` | string | `auto` | `auto` / `always` / `never`. The `--color` flag overrides this. |
 | `cache.enabled` | bool | `true` | `false` skips both cache reads and writes for the entire run. |
 | `cache.ttl_days` | int | `7` | Entry expiry in days. Cannot be negative. `0` → `cache.DefaultTTL` (7 days). |
+| `cache.max_size_mb` | int | `0` | On-disk cache cap in MiB. Cannot be negative. `0` = unlimited. When `>0`, each write that pushes the cache past the cap evicts the oldest entries first (the just-written entry is never evicted). Inspect with `cache stats` / `cache inspect`. |
 | `guard.secret_scan` | bool | `true` | `false` disables the pre-send credential scanner entirely. |
 | `cost.warn_threshold_usd` | float | `0.50` | Cost ceiling above which the preflight prompts (TTY) or aborts (non-TTY). `0` or negative disables. |
 
