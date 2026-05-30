@@ -19,6 +19,12 @@ Run `commitbrief setup`. It prompts for:
 - **Provider** — Anthropic, OpenAI, Gemini, or Ollama.
 - **API key** — for Anthropic / OpenAI / Gemini. Ollama needs no
   key, but asks for a base URL (default `http://localhost:11434`).
+  If the selected provider already has a key in the target config,
+  the prompt lets you **leave it blank to keep the existing key** —
+  so re-running `setup` just to switch provider/model never forces a
+  key re-entry. (To change only the active provider or model without
+  the wizard at all, use `commitbrief providers use <name>` and
+  `commitbrief config set providers.<name>.model <model>`.)
 - **Model** — picked from the provider's static list (see each
   [Provider page](Providers)). For Ollama, the wizard queries
   `OLLAMA_HOST/api/tags` to list models you have pulled locally;
@@ -57,7 +63,7 @@ entirely by writing the config directly:
 ```sh
 commitbrief config set provider anthropic
 commitbrief config set providers.anthropic.api_key sk-ant-…
-commitbrief config set providers.anthropic.model claude-opus-4-7
+commitbrief config set providers.anthropic.model claude-opus-4-8
 ```
 
 See [Config command](Config-command) for the dotted-path syntax.

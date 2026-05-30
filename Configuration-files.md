@@ -40,7 +40,7 @@ provider: anthropic                          # active provider name
 providers:                                   # per-provider settings
   anthropic:
     api_key: sk-ant-...                      # secret; never logged
-    model: claude-opus-4-7
+    model: claude-opus-4-8
   openai:
     api_key: sk-...
     model: gpt-4o

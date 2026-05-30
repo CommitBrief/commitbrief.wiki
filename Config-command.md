@@ -25,7 +25,7 @@ provider: anthropic
 providers:
   anthropic:
     api_key: sk-ant-…abcd
-    model: claude-opus-4-7
+    model: claude-opus-4-8
   ...
 ```
 

@@ -11,7 +11,7 @@ provider: anthropic
 providers:
   anthropic:
     api_key: sk-ant-...
-    model: claude-opus-4-7
+    model: claude-opus-4-8
 ```
 
 Equivalent CLI / env:
@@ -19,7 +19,7 @@ Equivalent CLI / env:
 ```sh
 commitbrief config set provider anthropic
 commitbrief config set providers.anthropic.api_key sk-ant-...
-commitbrief config set providers.anthropic.model claude-opus-4-7
+commitbrief config set providers.anthropic.model claude-opus-4-8
 
 # Or via env:
 export ANTHROPIC_API_KEY=sk-ant-...
@@ -33,8 +33,8 @@ The static list registered by the binary:
 
 | Model ID | Default? | Notes |
 |----------|----------|-------|
-| `claude-opus-4-7` | ✓ | Highest capability, highest cost. |
-| `claude-sonnet-4-6` | — | Mid-tier. |
+| `claude-opus-4-8` | ✓ | Highest capability; 1M-token context. |
+| `claude-sonnet-4-6` | — | Mid-tier; 1M-token context. |
 | `claude-haiku-4-5-20251001` | — | Fastest, cheapest. |
 
 The setup wizard offers the same three. Any model name accepted by
@@ -47,7 +47,7 @@ Snapshot from the binary's pricing table:
 
 | Model | Input | Output | Cached input |
 |-------|-------|--------|--------------|
-| `claude-opus-4-7` | $15.00 | $75.00 | $1.50 |
+| `claude-opus-4-8` | $5.00 | $25.00 | $0.50 |
 | `claude-sonnet-4-6` | $3.00 | $15.00 | $0.30 |
 | `claude-haiku-4-5-20251001` | $1.00 | $5.00 | $0.10 |
 
@@ -61,8 +61,14 @@ Rates are updated when Anthropic changes them; check
 
 ## Context window
 
-200,000 tokens for all three models. Reported by the provider for
-`dry-run` and the cost preflight's "will this fit?" check.
+| Model | Context window |
+|-------|----------------|
+| `claude-opus-4-8` | 1,000,000 tokens |
+| `claude-sonnet-4-6` | 1,000,000 tokens |
+| `claude-haiku-4-5-20251001` | 200,000 tokens |
+
+Reported by the provider for `dry-run` and the cost preflight's
+"will this fit?" check.
 
 ## Prompt caching
 

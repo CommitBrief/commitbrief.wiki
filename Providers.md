@@ -29,7 +29,7 @@ commitbrief setup
 commitbrief providers use openai
 
 # Override for one invocation.
-commitbrief --provider gemini --model gemini-2.5-flash --staged
+commitbrief --provider gemini --model gemini-3.5-flash --staged
 
 # Shorthand for the CLI-tool-backed providers.
 commitbrief --cli claude --staged

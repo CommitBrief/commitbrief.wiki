@@ -11,7 +11,7 @@ provider: openai
 providers:
   openai:
     api_key: sk-...
-    model: gpt-4o
+    model: gpt-5.4-mini
 ```
 
 Equivalent CLI / env:
@@ -19,7 +19,7 @@ Equivalent CLI / env:
 ```sh
 commitbrief config set provider openai
 commitbrief config set providers.openai.api_key sk-...
-commitbrief config set providers.openai.model gpt-4o
+commitbrief config set providers.openai.model gpt-5.4-mini
 
 export OPENAI_API_KEY=sk-...
 ```
@@ -30,16 +30,27 @@ Get an API key from <https://platform.openai.com/>.
 
 | Model ID | Default? |
 |----------|----------|
-| `gpt-4o` | ✓ |
+| `gpt-5.4-mini` | ✓ |
+| `gpt-5.5` | — |
+| `gpt-5.5-pro` | — |
+| `gpt-4o` | — |
 | `gpt-4o-mini` | — |
 
-The setup wizard offers the same two. The OpenAI client uses
+The setup wizard offers the same list. The OpenAI client uses
 strict structured-output mode where supported.
+
+`gpt-5.5-pro` is served through OpenAI's **Responses API** rather
+than Chat Completions (it is not offered on Chat Completions). The
+call is synchronous and can take **several minutes** per review;
+plan timeouts accordingly. The other models use Chat Completions.
 
 ## Pricing (per 1M tokens)
 
 | Model | Input | Output | Cached input |
 |-------|-------|--------|--------------|
+| `gpt-5.4-mini` | $0.75 | $4.50 | $0.075 |
+| `gpt-5.5` | $5.00 | $30.00 | $0.50 |
+| `gpt-5.5-pro` | $30.00 | $180.00 | — |
 | `gpt-4o` | $2.50 | $10.00 | $1.25 |
 | `gpt-4o-mini` | $0.15 | $0.60 | $0.075 |
 
@@ -48,12 +59,23 @@ prefixes; cached tokens are reported under
 `usage.prompt_tokens_details.cached_tokens` and shown in the
 verbose footer.
 
+`gpt-5.5` has tiered pricing — prompts above 272K input tokens
+incur 2× input / 1.5× output for the whole session. The binary
+snapshots the base (≤272K) tier, so the verbose cost footer may
+under-report on very large inputs. `gpt-5.5-pro` offers no
+cached-input discount.
+
 Rates from <https://openai.com/api/pricing>; the binary's table is
 in `internal/provider/openai/pricing.go`.
 
 ## Context window
 
-Both models: 128,000 tokens.
+| Model | Input tokens |
+|-------|--------------|
+| `gpt-5.4-mini` | 400,000 |
+| `gpt-5.5` | 1,050,000 |
+| `gpt-5.5-pro` | 1,050,000 |
+| `gpt-4o` / `gpt-4o-mini` | 128,000 |
 
 ## Structured findings
 

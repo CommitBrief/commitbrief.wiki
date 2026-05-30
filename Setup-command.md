@@ -26,7 +26,11 @@ cloning anything.
 2. **API key.** For providers with `NeedsKey: true`, the wizard
    prompts for the key with password masking (`huh.EchoModePassword`).
    A link to the provider's console (Anthropic / OpenAI / AI Studio)
-   is shown in the help line.
+   is shown in the help line. If the target config already has a key
+   for the chosen provider, the prompt instead invites you to **leave
+   it blank to keep the existing key** (and skips the not-empty
+   validation), so re-running `setup` only to switch provider/model
+   never forces a key re-entry.
 3. **Base URL.** For Ollama only, the wizard asks for the base URL,
    defaulting to `http://localhost:11434`.
 4. **Model.** For Anthropic / OpenAI / Gemini the wizard offers the
@@ -55,6 +59,13 @@ one) only touches that provider's entry. If you already have
 `providers.anthropic.api_key` set and run `setup` for OpenAI, the
 Anthropic key stays intact. The active `provider` field is updated
 to whatever you picked this round.
+
+Re-running `setup` for a provider that **already** has a key lets you
+leave the key prompt blank to keep it — useful when you only want to
+change the active provider or model. For a non-interactive path,
+`commitbrief providers use <name>` switches the active provider and
+`commitbrief config set providers.<name>.model <model>` changes the
+model, both without touching any API key.
 
 ## Examples
 
