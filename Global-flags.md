@@ -85,10 +85,12 @@ begins.
 commitbrief --version
 ```
 
-Prints `commitbrief vX.Y.Z (commit <sha>, built <iso-ts>)`. The
-commit and date are ldflags-injected at release time; `go install`
-fills the version from `runtime/debug.BuildInfo` but leaves
-commit/date as `none` / `unknown`.
+Prints `commitbrief vX.Y.Z (commit <sha>, built <iso-ts>)` and nothing
+else — the splash logo is suppressed for `--version` so the output is a
+single machine-parseable line (safe to pipe into a script). The commit
+and date are ldflags-injected at release time; `go install` fills the
+version from `runtime/debug.BuildInfo` but leaves commit/date as
+`none` / `unknown`.
 
 ## Help
 

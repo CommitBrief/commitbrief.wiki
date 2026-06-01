@@ -100,6 +100,10 @@ The colored splash logo prints to stderr at the start of every
 invocation, gated on a TTY-capable stderr. It is NOT part of
 stdout output — `commitbrief --json | jq` stays clean.
 
+The one exception is `commitbrief --version`: it suppresses the logo
+so the command emits a single machine-parseable line. `--help` and
+every other invocation keep the logo.
+
 ## See also
 
 - [COMMITBRIEF.md](COMMITBRIEF-md) — the rules file sent as the

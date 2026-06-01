@@ -40,12 +40,15 @@ can decide:
 
 ```
 Found 142 cached entr(y/ies), 2.4 MB on disk at /repo/.commitbrief/cache.
-Remove all cached entries? [y/N]:
+Remove all cached entries?
+
+  Yes  ▸ No        (←/→ to choose · Enter to confirm)
 ```
 
-Confirmation defaults to no. Pass `--yes` to skip the prompt; in a
-non-TTY context without `--yes` the command aborts with `Aborted;
-cache left untouched.`
+On a TTY the confirmation is an arrow-key Yes/No toggle (huh),
+pre-selected on **No**. Pass `--yes` to skip the prompt; in a non-TTY
+context without `--yes` the command aborts with `Aborted; cache left
+untouched.` (piped input falls back to the typed `y/N` line).
 
 When the cache directory does not exist or is empty, the command
 prints `No cached entries to remove (looked in <path>).` and exits 0.

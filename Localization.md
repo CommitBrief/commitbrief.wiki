@@ -19,7 +19,8 @@ shipped reality.
 
 **Localized** (text goes through the catalog):
 
-- CLI prompts ("Continue? [y/N]", "Replace COMMITBRIEF.md?", …).
+- CLI prompts ("Continue?", "Replace COMMITBRIEF.md?", …), including
+  the Yes/No button labels on the interactive (TTY) confirm toggle.
 - Progress messages ("Searching for changes…", "Thinking…").
 - Doctor check labels and detail messages.
 - Init / setup / providers / cache / config status lines.
@@ -89,13 +90,18 @@ guard.prompt: "   Continue?"
 common.yes_short: "y"
 common.yes_long: "yes"
 common.prompt_yn: "[y/N]"
+common.affirmative: "Yes"
+common.negative: "No"
 init.wrote: "Wrote %s"
 init.skipped: "Skipped %s (already exists; pass --force to overwrite)"
 ```
 
 `common.yes_short` / `common.yes_long` / `common.prompt_yn` are
-catalog-driven so a Turkish session prompts with `[e/H]` and
-accepts both `y/yes` (EN) and `e/evet` (TR) as affirmative answers.
+catalog-driven so a Turkish session's **line-based fallback** prompts
+with `[e/H]` and accepts both `y/yes` (EN) and `e/evet` (TR) as
+affirmative answers. `common.affirmative` / `common.negative` are the
+Title-cased button labels on the **interactive** (TTY) Yes/No toggle
+— Turkish renders `Evet` / `Hayır`.
 
 ## Dead-key check
 

@@ -55,6 +55,8 @@ is a TTY but the surrounding tooling is rendering it wrong.
 `commitbrief --json | jq` and `commitbrief > out` stay clean. If
 you want the logo off in your terminal entirely, use
 `NO_COLOR=1 commitbrief` (the gate fails closed under NO_COLOR).
+`commitbrief --version` is logo-free unconditionally — handy for a
+quick parseable version probe.
 
 ## Progress spinner repeats "Searching for changes…" (or any stage) on a new line every frame
 

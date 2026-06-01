@@ -64,10 +64,17 @@ When the preflight fires (TTY):
 
 ```
 ⚠  Estimated cost: $0.8421 (threshold: $0.5000)
-   Proceed with the review? [y/N]:
+
+Proceed with the review?
+
+  Yes  ▸ No        (←/→ to choose · Enter to confirm)
 ```
 
-A `no` answer aborts with `aborted: cost preflight`.
+The confirmation is an arrow-key Yes/No toggle (huh), pre-selected
+on **No**. Picking **No** (or pressing Enter on the default) aborts
+with `aborted: cost preflight`. Non-TTY/piped input is unchanged: it
+falls back to the typed `y/N` line, and a non-TTY run aborts outright
+(see the matrix above).
 
 ## Providers with zero pricing
 

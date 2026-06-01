@@ -79,10 +79,11 @@ A successful install reports something like:
 commitbrief v1.0.0 (commit abc1234, built 2026-05-27T12:34:56Z)
 ```
 
-In a TTY, the splash logo prints to stderr before any command runs.
-The logo is suppressed when stderr is redirected or piped (it would
-appear as raw ANSI escapes), so capturing output via
-`commitbrief --json | jq` stays clean.
+In a TTY, the splash logo prints to stderr before most commands run,
+but `--version` deliberately suppresses it so the line above is all
+you get — easy to capture and parse. The logo is also suppressed when
+stderr is redirected or piped (it would appear as raw ANSI escapes),
+so capturing output via `commitbrief --json | jq` stays clean.
 
 ## Requirements
 

@@ -47,8 +47,14 @@ When the scanner hits, stderr shows:
    line 42: AWS Access Key
    line 87: GitHub Token, OpenAI API Key
 
-   Send to LLM anyway? [y/N]:
+Send to LLM anyway?
+
+  Yes  ▸ No        (←/→ to choose · Enter to confirm)
 ```
+
+On a TTY the confirmation is an arrow-key Yes/No toggle (huh),
+pre-selected on **No**. Piped/non-TTY input falls back to the typed
+`y/N` line (a non-TTY run aborts unless `--allow-secrets` is set).
 
 > [!IMPORTANT]
 > The **matched substring is never printed** — only line numbers
