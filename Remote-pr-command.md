@@ -31,7 +31,7 @@ a full URL.
 
 | Flag | Default | Effect |
 |---|---|---|
-| `--request-changes-on <sev>` | `critical` | Severity at or above which the verdict becomes `request-changes` instead of `comment`. One of `critical`, `high`, `medium`, `low`. `info` is rejected (you cannot request changes on an info-only review). Ignored under `--no-post`. |
+| `--request-changes-on <sev>` | (unset) | **Opt in** to a `request-changes` verdict at or above this severity. One of `critical`, `high`, `medium`, `low` (`info` is rejected). **Without this flag the verdict is never `request-changes`** — see [Verdict](#verdict). Ignored under `--no-post`. |
 | `--repo <owner/repo>` | (git context) | Target repository. Overrides discovery from the current git remote; required when you are not inside the repo. |
 | `--no-post` | `false` | Review the PR diff and print **locally** — write nothing to GitHub. See [Read-only mode](#read-only-mode---no-post) below. |
 
@@ -75,8 +75,20 @@ the diff is fetched through it.
 
 ## Verdict
 
-Severity order (high → low): `critical, high, medium, low, info`. With
-`flag = --request-changes-on`:
+Severity order (high → low): `critical, high, medium, low, info`. A
+`request-changes` verdict is **opt-in**: it is only ever submitted when you
+pass `--request-changes-on <sev>` (`flag` below). Inline comments are posted
+regardless of the verdict.
+
+**Without `--request-changes-on` (default):**
+
+| Situation | Verdict |
+|---|---|
+| No findings | `approve` |
+| Only `info` findings | comments posted, then `approve` |
+| Any non-info findings | comments posted, then `comment` |
+
+**With `--request-changes-on <flag>`:**
 
 | Situation | Verdict |
 |---|---|
