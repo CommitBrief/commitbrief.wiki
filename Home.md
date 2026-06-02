@@ -31,6 +31,7 @@ provider of your choice.
 | Review the working tree | `commitbrief --unstaged` | [Review](Review-command) |
 | Review a commit range | `commitbrief diff HEAD~3 HEAD` | [diff](Diff-command) |
 | Review a GitHub PR | `commitbrief remote pr 123` | [remote pr](Remote-pr-command) |
+| Generate a message and commit | `commitbrief commit` | [commit](Commit-command) |
 | Preview without spending tokens | `commitbrief dry-run --staged` | [dry-run](Dry-run-command) |
 | Gate CI on severity | `commitbrief --fail-on=high` | [Exit codes](Exit-codes) |
 | Get machine-readable output | `commitbrief --json` | [Output formats](Output-formats) |
@@ -49,6 +50,9 @@ provider of your choice.
 - [Review (default command)](Review-command) — review staged / unstaged changes.
 - [`diff`](Diff-command) — review any `git diff` range or commit.
 - [`remote pr`](Remote-pr-command) — review a GitHub pull request end to end.
+
+**Committing**
+- [`commit`](Commit-command) — generate a commit message and run `git commit`.
 
 **Setup & configuration**
 - [`init`](Init-command) — scaffold `COMMITBRIEF.md` and `OUTPUT.md`.

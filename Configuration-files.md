@@ -75,6 +75,9 @@ cost:
   warn_threshold_usd: 0.50                   # prompt-or-abort if estimated cost > threshold; <=0 disables
 command:
   default: ""                                # args for a bare `commitbrief`; empty = --staged (e.g. "--unstaged --cli gemini")
+commit:
+  type: plain                                # default --type for `commitbrief commit`
+  generate: 1                                # default --generate (alternatives to offer)
 ```
 
 > [!NOTE]
@@ -104,6 +107,8 @@ command:
 | `guard.token_preflight` | bool | `false` | Opt-in. When `true`, a review whose estimated prompt (chars/4 heuristic) exceeds the provider's context window prompts for confirmation on a TTY, or aborts non-interactively, before the paid call — instead of a raw provider 400. Off by default so a heuristic false positive never blocks an unguarded review (ADR-0003). |
 | `cost.warn_threshold_usd` | float | `0.50` | Cost ceiling above which the preflight prompts (TTY) or aborts (non-TTY). `0` or negative disables. |
 | `command.default` | string | `""` | Argument string applied to a **bare** `commitbrief` (no args) — e.g. `--unstaged --cli gemini`. Bypassed the moment any flag/subcommand is passed. Empty = built-in `--staged`. Whitespace-split; no shell quoting. |
+| `commit.type` | string | `plain` | Default `--type` for [`commitbrief commit`](Commit-command). One of `plain`, `conventional`, `conventional+body`, `gitmoji`, `subject+body`. Overridden by the `--type` flag. |
+| `commit.generate` | int | `1` | Default `--generate` for `commitbrief commit` — how many message alternatives to offer (1–10). Overridden by the `--generate` flag. |
 
 ## Editing the files
 

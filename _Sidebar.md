@@ -10,6 +10,9 @@
 - [`diff`](Diff-command)
 - [`remote pr`](Remote-pr-command)
 
+**Commands · committing**
+- [`commit`](Commit-command)
+
 **Commands · setup**
 - [`init`](Init-command)
 - [`setup`](Setup-command)
