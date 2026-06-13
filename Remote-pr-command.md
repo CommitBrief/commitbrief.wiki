@@ -18,10 +18,10 @@ bot.
 
 ```sh
 commitbrief remote pr 42                       # PR #42 in the current repo
-commitbrief remote pr CommitBrief/web#10       # cross-repo (owner/repo#N)
-commitbrief remote pr https://github.com/CommitBrief/web/pull/10
+commitbrief remote pr octocat/Hello-World#10       # cross-repo (owner/repo#N)
+commitbrief remote pr https://github.com/octocat/Hello-World/pull/10
 commitbrief remote pr 42 --request-changes-on=high
-commitbrief remote pr 42 --repo CommitBrief/web
+commitbrief remote pr 42 --repo octocat/Hello-World
 ```
 
 `<PR-ID>` accepts any form `gh` understands: a number, `owner/repo#N`, or
