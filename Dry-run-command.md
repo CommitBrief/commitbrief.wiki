@@ -56,7 +56,7 @@ Cache key:           ab12cd34ef56...<64 hex>
 | `--file/--dir path filter` | Files dropped by the global `--file` / `--dir` flags. |
 | `Files (review)` | What actually goes into the prompt. |
 | `Added lines` / `Deleted lines` | Per-line counts on the surviving files. |
-| `Provider` / `Model` / `Lang` | Resolved active provider, model, locale. `Lang` includes the resolution source (default / LANG env / global config / repo config / cli flag). |
+| `Provider` / `Model` / `Lang` | Resolved active provider, model, and AI output language. `Lang` includes the resolution source (default / global config / repo config / cli flag). |
 | `Rules source` | Where `COMMITBRIEF.md` came from: `file` (with path) or `default` (embedded). |
 | `Output source` | Where `OUTPUT.md` template came from: `file` (with path) or `default` (embedded). |
 | `Input tokens (est)` | Estimated input tokens using the chars/4 heuristic. |

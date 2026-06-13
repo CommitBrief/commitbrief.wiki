@@ -31,6 +31,7 @@ provider of your choice.
 | Review the working tree | `commitbrief --unstaged` | [Review](Review-command) |
 | Review a commit range | `commitbrief diff HEAD~3 HEAD` | [diff](Diff-command) |
 | Review a GitHub PR | `commitbrief remote pr 123` | [remote pr](Remote-pr-command) |
+| Summarize a range in plain language | `commitbrief summary main...develop` | [summary](Summary-command) |
 | Generate a message and commit | `commitbrief commit` | [commit](Commit-command) |
 | Preview without spending tokens | `commitbrief dry-run --staged` | [dry-run](Dry-run-command) |
 | Gate CI on severity | `commitbrief --fail-on=high` | [Exit codes](Exit-codes) |
@@ -50,6 +51,9 @@ provider of your choice.
 - [Review (default command)](Review-command) — review staged / unstaged changes.
 - [`diff`](Diff-command) — review any `git diff` range or commit.
 - [`remote pr`](Remote-pr-command) — review a GitHub pull request end to end.
+
+**Summarizing**
+- [`summary`](Summary-command) — plain-language digest of a change set, grouped by area (read-only).
 
 **Committing**
 - [`commit`](Commit-command) — generate a commit message and run `git commit`.

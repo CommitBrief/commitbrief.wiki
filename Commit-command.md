@@ -20,7 +20,9 @@ Takes no positional arguments. The scope is always the staged index, so the
 ## What it does
 
 1. Reads the staged diff (errors if nothing is staged).
-2. Prints the detected staged files.
+2. Prints the detected staged file count, listing the names beneath it when
+   there are 20 or fewer (a larger stage shows the count alone to avoid
+   flooding the screen).
 3. Runs the pre-send `.commitbrief/**` guard, the secret scan, and the cost
    preflight on the diff — exactly as a review does.
 4. Asks the configured provider for the commit message(s) in a single call.

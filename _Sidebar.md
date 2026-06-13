@@ -10,6 +10,9 @@
 - [`diff`](Diff-command)
 - [`remote pr`](Remote-pr-command)
 
+**Commands · summarizing**
+- [`summary`](Summary-command)
+
 **Commands · committing**
 - [`commit`](Commit-command)
 

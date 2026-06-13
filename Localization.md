@@ -2,127 +2,115 @@
 
 # Localization
 
-CommitBrief ships catalogs for two locales:
+CommitBrief separates two languages that are resolved from one chain but serve
+different purposes (ADR-0021):
 
-- `en` — English (default)
-- `tr` — Türkçe
+- **AI output language** — the language the provider writes the review /
+  summary / findings in. This can be **any recognized language** (~50, e.g.
+  `en`, `tr`, `fr`, `de`, `es`, `ja`).
+- **CLI interface language** — the tool's own strings (progress lines, confirm
+  prompts, errors). These are localized only for the languages we ship a
+  catalog for: **`en`** (English) and **`tr`** (Türkçe). For any other output
+  language the interface stays English.
 
-All other locale codes are silently coerced to `en` (since v0.9.2,
-UC-09). The pre-v0.9.2 binary advertised 15 languages in its
-`langNames` map but only shipped two real catalogs — the
-intermediate codes (de/fr/es/…) fell through to English at i18n
-load time, leaving the dry-run footer claiming "Lang: Deutsch"
-while the actual output was in English. Now the surface matches
-shipped reality.
+So `--lang fr` gives you a **French review with an English interface**;
+`--lang tr` gives you **Turkish for both**.
 
-## What localization affects
+## Resolution order
 
-**Localized** (text goes through the catalog):
+One chain decides the language; the interface is then derived from it. The
+resolved language is the first **recognized** value in:
 
-- CLI prompts ("Continue?", "Replace COMMITBRIEF.md?", …), including
-  the Yes/No button labels on the interactive (TTY) confirm toggle.
+1. `--lang <code>` CLI flag.
+2. Repo-local config (`<repo>/.commitbrief/config.yml` → `output.lang`).
+3. Global config (`~/.commitbrief/config.yml` → `output.lang`).
+4. Built-in default: `en`.
+
+At every step a value that is **empty or not a recognized language** falls
+through to the next source — it never short-circuits to English mid-chain. So
+an invalid `--lang xx` falls through to your repo config; an invalid repo
+`output.lang` falls through to your user config; and so on.
+
+> The system locale (`LANG` env var) is **not** consulted (changed in v1.6.0,
+> ADR-0021). Language is config-driven only, so the same repo/user config
+> produces the same language on every machine and in CI. A setup that
+> previously relied on `LANG=tr_TR` with no config now defaults to English —
+> set `output.lang` or pass `--lang` instead.
+
+The `Resolution` carries a `Source` field (`cli flag` / `repo config` /
+`global config` / `default`) which surfaces in the dry-run footer for
+attribution. The resolved **output** code (e.g. `fr`) is what the footer and
+the cache key report, even when the interface has degraded to English.
+
+## Output vs. interface (the split)
+
+| Input | Output language | Interface language |
+|-------|-----------------|--------------------|
+| `--lang tr` | Turkish | Turkish (catalog shipped) |
+| `--lang fr` | French | English (no `fr` catalog) |
+| `--lang de`, repo `output.lang: tr` | French? no — **German** (flag wins) | English |
+| `--lang xx` (invalid), repo `output.lang: tr` | Turkish (flag falls through) | Turkish |
+| (nothing set) | English | English |
+
+The output language is preserved verbatim; the interface language is
+`output-language-if-we-have-a-catalog-else-English`.
+
+## What the interface catalog covers
+
+**Localized** (text goes through the `en`/`tr` catalog):
+
+- CLI confirm prompts ("Continue?", "Replace COMMITBRIEF.md?", …), including the
+  Yes/No button labels on the interactive (TTY) toggle.
 - Progress messages ("Searching for changes…", "Thinking…").
-- Doctor check labels and detail messages.
-- Init / setup / providers / cache / config status lines.
+- Doctor check labels, init / setup / providers / cache / config status lines.
 - Error prefix ("Error:") and a fixed set of common error messages.
 
 **Not localized** (intentionally English):
 
-- The system prompt sent to the LLM ("review in <lang>" *is*
-  translated into the requested locale, but the rule scaffolding
-  itself is English).
-- Tabular output (dry-run columns, compress savings table) —
-  debug-grade output where English keeps column widths
-  predictable.
-- `%w` error wrappers wrapped from internal/Go packages.
-- The JSON schema field names (`severity`, `file`, `line`, …).
+- The rule scaffolding in the system prompt (the "respond in <language>"
+  directive *is* set to the resolved output language, but the surrounding
+  structure is English).
+- Tabular output (dry-run columns, compress savings table) — debug-grade.
+- `%w` error wrappers from internal/Go packages, and JSON schema field names.
 
-The split is documented at the i18n source (`internal/i18n/messages.en.yml`)
-and enforced by `TestKeyParity`: every key present in `en` must
-also exist in `tr`. CI fails if the catalogs drift.
+`TestKeyParity` enforces that every key in `messages.en.yml` also exists in
+`messages.tr.yml`; CI fails on drift.
 
-## Resolution order
+## Validation
 
-Active locale is determined by the first non-empty source:
+`commitbrief config set output.lang <code>` rejects a value that is not a
+recognized language (empty clears the override). A typo is caught at set-time
+rather than silently falling back to English at runtime.
 
-1. `--lang <code>` CLI flag.
-2. Repo-local config (`<repo>/.commitbrief/config.yml` →
-   `output.lang`).
-3. Global config (`~/.commitbrief/config.yml` → `output.lang`).
-4. `LANG` env var (first two letters; `tr_TR.UTF-8` → `tr`).
-5. Built-in default: `en`.
+## Recognized languages
 
-The Resolution carries a `Source` field (`cli flag` / `repo config`
-/ `global config` / `LANG env` / `default`) which surfaces in the
-dry-run footer for attribution.
-
-## Coercion (UC-09)
-
-Whatever level resolves the active code, if it is not `en` or
-`tr`, it is coerced to `en` while the `Source` is preserved:
-
-| Input | Resolved code | Resolved name | Source preserved? |
-|-------|---------------|---------------|-------------------|
-| `--lang=tr` | `tr` | Türkçe | ✓ |
-| `--lang=de` | `en` (coerced) | English | ✓ (still `cli flag`) |
-| `output.lang: fr` | `en` (coerced) | English | ✓ (`global config`) |
-| `LANG=es_ES.UTF-8`, no config | `en` (coerced) | English | ✓ (`LANG env`) |
-| (nothing set) | `en` | English | `default` |
-
-The coercion is silent. No warning is emitted. Rationale: a
-developer laptop with `LANG=de_DE.UTF-8` is a legitimate setup,
-and a loud warning on every invocation would be noise.
+The recognized set (output languages) is the `displayNames` map in
+`internal/lang/locale.go` — ~50 common languages, code → display name. The
+interface subset is `uiCatalogs` (`{en, tr}`). A language outside the
+recognized set is treated as invalid and falls through the chain.
 
 ## Helpers
 
-- `lang.CoerceCLIFlag(raw string) Resolution` — public helper that
-  applies the same coercion as the config-file path. Used by the
-  CLI layer to route `--lang` through the same UC-09 logic.
+- `lang.Resolve(flag, repo, global) Resolution` — walks the chain.
+- `Resolution.UICatalog() string` — the interface catalog code (resolved code
+  if shipped, else `en`).
+- `lang.Recognized(code) bool` — is this a valid output language? (used by
+  `config set` validation).
+- `lang.English() Resolution` — the terminal fallback / a forced-English
+  constructor (used by the eval harness).
 
-## i18n keys
+## Adding a new language
 
-The catalog is YAML, one key per line, dotted prefixes for
-grouping. Example slice:
-
-```yaml
-guard.warning_header: "⚠  This review includes changes under .commitbrief/:"
-guard.prompt: "   Continue?"
-common.yes_short: "y"
-common.yes_long: "yes"
-common.prompt_yn: "[y/N]"
-common.affirmative: "Yes"
-common.negative: "No"
-init.wrote: "Wrote %s"
-init.skipped: "Skipped %s (already exists; pass --force to overwrite)"
-```
-
-`common.yes_short` / `common.yes_long` / `common.prompt_yn` are
-catalog-driven so a Turkish session's **line-based fallback** prompts
-with `[e/H]` and accepts both `y/yes` (EN) and `e/evet` (TR) as
-affirmative answers. `common.affirmative` / `common.negative` are the
-Title-cased button labels on the **interactive** (TTY) Yes/No toggle
-— Turkish renders `Evet` / `Hayır`.
-
-## Dead-key check
-
-`make i18n-check` (and the CI workflow's `i18n-deadkey-check` job)
-fails on any catalog key that has no Go source reference. Catches
-stale strings during refactors.
-
-## Adding a new locale
-
-Not currently a user-facing operation. A new locale requires:
-
-1. New `messages.<code>.yml` in `internal/i18n/` with every key
-   from `messages.en.yml` translated.
-2. New entry in `internal/lang/locale.go::langNames`.
-3. `TestKeyParity` re-runs (catches missed keys).
-
-Locale additions are tracked as roadmap items; this is a v1.x
-contribution path, not a runtime option.
+- **Output only** (e.g. add Italian as an output language): add one entry to
+  `displayNames` in `internal/lang/locale.go`. No catalog needed.
+- **Interface too** (ship the CLI in a new language): add
+  `messages.<code>.yml` in `internal/i18n/` with every key from
+  `messages.en.yml` translated, and add the code to `uiCatalogs`.
+  `TestKeyParity` + `make i18n-check` catch missed/stale keys.
 
 ## See also
 
 - [Configuration files](Configuration-files) — `output.lang` field.
-- [Environment variables](Environment-variables) — `LANG` env var.
 - [Global flags](Global-flags) — `--lang` flag.
+- [Environment variables](Environment-variables) — note that `LANG` no longer
+  drives language.

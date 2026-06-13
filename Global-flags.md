@@ -23,7 +23,7 @@ subcommands ignore them.
 | `--verbose` | `-v` | bool | false | Show token / cost / latency footer below the findings. |
 | `--quiet` | `-q` | bool | false | Suppress info messages on stderr (progress, "using built-in rules", etc.). |
 | `--color <mode>` | — | string | `auto` | `auto` / `always` / `never`. Auto detects TTY. `NO_COLOR` / `COMMITBRIEF_NO_COLOR` env vars override `always`. |
-| `--lang <code>` | — | string | (env / config / `en`) | Override output locale. Supported: `en`, `tr`. Anything else coerces to `en`. |
+| `--lang <code>` | — | string | (config / `en`) | AI **output** language (any recognized language, e.g. `tr`/`fr`/`de`). The CLI **interface** localizes only for `en`/`tr`, else English. Chain: `--lang` → repo `output.lang` → user `output.lang` → English; invalid/empty falls through (ADR-0021). |
 
 ## Filtering
 

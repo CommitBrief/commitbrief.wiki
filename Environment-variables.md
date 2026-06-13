@@ -36,7 +36,7 @@ value).
 
 | Variable | Effect |
 |----------|--------|
-| `LANG` | When `output.lang` is unset, the first two letters of `LANG` (e.g. `tr_TR.UTF-8` → `tr`) seed the active locale. Coerced to `en` if not in the supported set (`en`, `tr`). |
+| `LANG` | **No longer drives language** (changed in v1.6.0, ADR-0021). Language is config-driven: `--lang` → repo `output.lang` → user `output.lang` → English. `LANG` may still affect non-language locale behavior in other libraries. |
 
 ## Color output
 
