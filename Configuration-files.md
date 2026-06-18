@@ -78,6 +78,8 @@ command:
 commit:
   type: plain                                # default --type for `commitbrief commit`
   generate: 1                                # default --generate (alternatives to offer)
+review:
+  flaky: true                                # deterministic flaky-test detector pre-pass (ADR-0022); --no-flaky overrides per-run
 ```
 
 > [!NOTE]
@@ -109,6 +111,7 @@ commit:
 | `command.default` | string | `""` | Argument string applied to a **bare** `commitbrief` (no args) — e.g. `--unstaged --cli gemini`. Bypassed the moment any flag/subcommand is passed. Empty = built-in `--staged`. Whitespace-split; no shell quoting. |
 | `commit.type` | string | `plain` | Default `--type` for [`commitbrief commit`](Commit-command). One of `plain`, `conventional`, `conventional+body`, `gitmoji`, `subject+body`. Overridden by the `--type` flag. |
 | `commit.generate` | int | `1` | Default `--generate` for `commitbrief commit` — how many message alternatives to offer (1–10). Overridden by the `--generate` flag. |
+| `review.flaky` | bool | `true` | Run the deterministic flaky-test detector pre-pass (ADR-0022) for API/mock providers. `false` disables it; the `--no-flaky` flag overrides per-run. See [Review](Review-command#flaky-test-detection). |
 
 ## Editing the files
 

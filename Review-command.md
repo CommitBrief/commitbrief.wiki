@@ -71,11 +71,41 @@ ignore layers; see [Filtering](Filtering) for the full pipeline.
 9. **Provider call** — sends the prompt; receives structured
    findings JSON (API providers) or pre-formatted plain text
    (CLI-tool-backed providers).
-10. **Render** — cards (default TTY), JSON, or markdown.
-11. **Copy** (optional) — pushes findings to clipboard via OSC 52
+10. **Flaky pre-pass merge** (ADR-0022) — for API/mock providers, a
+    deterministic static scan of the changed test files' added lines
+    (see [Flaky-test detection](#flaky-test-detection)) is merged into
+    the findings, skipping any line the model already flagged. Off via
+    `--no-flaky` / `review.flaky: false`; inert for CLI-tool providers.
+11. **Render** — cards (default TTY), JSON, or markdown.
+12. **Copy** (optional) — pushes findings to clipboard via OSC 52
     plus native tools.
-12. **Fail-on** — if `--fail-on=<severity>` is set, exits non-zero
+13. **Fail-on** — if `--fail-on=<severity>` is set, exits non-zero
     when any finding meets or exceeds that severity.
+
+## Flaky-test detection
+
+A deterministic, provider-free pre-pass (ADR-0022) scans the **added lines of
+changed test files** for high-precision flakiness anti-patterns and merges any
+matches into the findings — so they render, count toward `--fail-on`, and
+`--copy` like a model finding, but without a model call or any JSON-schema
+change.
+
+Detected today:
+
+- **Hard-coded sleeps / fixed waits** (severity `medium`): `time.Sleep`,
+  `Thread.sleep`, `Task.Delay`, `asyncio.sleep`, `*.waitForTimeout`, numeric
+  `cy.wait(<n>)`, `usleep`, `sleep(<n>)`.
+- **Unseeded randomness** (severity `low`): `Math.random`, Python `random.*`,
+  Go `math/rand` globals (`rand.Intn`, …).
+
+Test files are detected by convention (`*_test.go`, `*.test.*` / `*.spec.*`,
+`test_*.py` / `*_test.py`, `*Test(s).java` / `.cs`, `*_spec.rb`, `*Test.php`,
+and `__tests__` / `tests` / `spec` / `e2e` / `cypress` directories). Finding
+text is localized (en/tr).
+
+On by default for API/mock providers. Disable per-run with `--no-flaky`, or
+persistently with `review.flaky: false` (`config set review.flaky false`).
+CLI-tool-backed plain-text providers are unaffected for now.
 
 ## Inherited global flags
 
@@ -88,7 +118,7 @@ Every flag on [Global flags](Global-flags) applies. Most relevant:
   mutually exclusive with `--provider` AND with `--json` /
   `--markdown` since CLI providers emit pre-formatted text).
 - **Cache**: `--no-cache` to bypass.
-- **Guards**: `--allow-secrets`, `--no-cost-check`, `--yes`.
+- **Guards**: `--allow-secrets`, `--no-cost-check`, `--no-flaky`, `--yes`.
 - **CI gating**: `--fail-on=<critical|high|medium|low|info|any|none>`.
 - **Display filter**: `--min-severity=<critical|high|medium|low|info>` hides lower-severity findings from the rendered output (not `--json`/`--fail-on`).
 - **Locale**: `--lang en|tr`.
