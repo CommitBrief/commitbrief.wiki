@@ -8,12 +8,17 @@ Interactive provider + API key + model wizard.
 
 ```
 commitbrief setup [--local]
+commitbrief setup --alias[=<name>]
 ```
 
 `setup` is the one command users run before they have a repo
 configured. It tolerates being invoked outside a git repo (when
 `--local` is not passed) so a fresh machine can be set up before
 cloning anything.
+
+With `--alias` it does something different: it **skips the provider
+wizard** and installs a shell alias for `commitbrief` instead — see
+[Shell alias](#shell-alias---alias) below.
 
 ## Flow
 
@@ -50,7 +55,59 @@ cloning anything.
 
 | Flag | Notes |
 |------|-------|
-| `--local` | Write to `<repo-root>/.commitbrief/config.yml` instead of `~/.commitbrief/config.yml`. Requires being inside a git repo. The repo-local path is added to the repo's `.gitignore` on first write. |
+| `--local` | Write to `<repo-root>/.commitbrief/config.yml` instead of `~/.commitbrief/config.yml`. Requires being inside a git repo. The repo-local path is added to the repo's `.gitignore` on first write. Has no effect together with `--alias`. |
+| `--alias[=<name>]` | Skip the wizard and install a shell alias (default `cbr`) for `commitbrief`. Bare `--alias` prompts for the name; `--alias=<name>` sets it directly. See below. |
+
+## Shell alias (`--alias`)
+
+`commitbrief setup --alias` installs a shell alias so you can type a
+short name (default `cbr`) instead of `commitbrief`. It **does not run
+the provider wizard** — it only writes the alias.
+
+```sh
+commitbrief setup --alias        # prompt: "What would you like to use as the alias? (default: cbr)"
+commitbrief setup --alias=cb     # install 'cb' without prompting (good for dotfiles / CI)
+```
+
+When you run bare `--alias`, you are asked for the name; press Enter to
+accept the default `cbr`.
+
+### What it writes
+
+The alias expands to the bare `commitbrief` command (not an absolute
+path), so it keeps working after an upgrade. The target depends on your
+shell, which is detected from `$SHELL` (with an interactive picker
+fallback; PowerShell is the default on Windows):
+
+| Shell | Where | Form |
+|-------|-------|------|
+| bash | `~/.bashrc` | `alias cbr='commitbrief'` |
+| zsh | `$ZDOTDIR/.zshrc` or `~/.zshrc` | `alias cbr='commitbrief'` |
+| fish | `~/.config/fish/config.fish` | `alias cbr='commitbrief'` |
+| PowerShell | `$PROFILE` | `function cbr { commitbrief @args }` |
+| cmd.exe | DOSKEY macrofile + `AutoRun` registry value | `cbr=commitbrief $*` |
+
+For the file-based shells the alias lives inside a managed block:
+
+```
+# >>> commitbrief alias >>>
+alias cbr='commitbrief'
+# <<< commitbrief alias <<<
+```
+
+Re-running `--alias` **updates that block in place** (changing the name
+removes the old alias) and never touches anything outside the markers,
+so it is safe to run repeatedly. After it writes, restart your shell or
+run the printed `source` command to start using the alias.
+
+### Conflicts
+
+The name must be a shell identifier (`^[A-Za-z_][A-Za-z0-9_-]*$`). If it
+already shadows a command on your `PATH`, or is already defined in your
+startup file, you are warned and asked whether to **use it anyway**,
+**choose a different name**, or **cancel**. Pass `--yes` to proceed past
+a conflict non-interactively; a bare `--alias` on a non-TTY without
+`--yes` errors (pass `--alias=<name>` instead).
 
 ## Non-destructive across providers
 
@@ -76,6 +133,12 @@ commitbrief setup
 # Per-repo override; writes <repo>/.commitbrief/config.yml and adds
 # the path to .gitignore.
 commitbrief setup --local
+
+# Install a shell alias (skips the wizard). Prompts for the name.
+commitbrief setup --alias
+
+# Install a specific alias without prompting.
+commitbrief setup --alias=cb
 ```
 
 ## See also

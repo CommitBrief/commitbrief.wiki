@@ -131,18 +131,48 @@ commitbrief --staged --file src/main.go --file src/util.go
 
 # Review only files under these directories.
 commitbrief --unstaged --dir database/seeder --dir app/Models
+
+# Glob patterns: only Go files, anywhere in the diff.
+commitbrief --staged --file '*.go'
+
+# Anchored recursive glob: TypeScript anywhere under internal/.
+commitbrief --staged --file 'internal/**/*.ts'
+
+# A glob on --dir works the same way.
+commitbrief --staged --dir 'app/**'
 ```
 
 Behavior:
 
-- `--file` matches a file path exactly (the diff's `b/` path
-  relative to repo root).
-- `--dir` matches any file whose path begins with the given
-  directory plus a slash.
+- A value with **no** glob metacharacter (`*`, `?`, `[`) keeps the
+  original exact behavior:
+  - `--file` matches a file path exactly (the diff's `b/` path
+    relative to repo root, or the pre-rename path for a rename).
+  - `--dir` matches any file whose path begins with the given
+    directory plus a slash.
+- A value **containing** `*`, `?`, or `[` is a **gitignore-style
+  glob**:
+  - A pattern with no slash matches the basename at any depth —
+    `*.go` matches both `main.go` and `internal/cli/root.go`.
+  - A pattern with a slash is anchored at the repo root —
+    `internal/**/*.ts` matches `.ts` files under `internal/` only.
+  - `**` crosses directories; a single `*` does not cross a `/`.
+  - Character classes work: `[abc]*.go`.
+  - A glob is also tested against a file's pre-rename path, so
+    `--file 'legacy/*.go'` still catches a file moved out of
+    `legacy/`.
 - Both can be repeated. Multiple instances are union'd — a file
-  matching any one of them is kept.
-- They combine: `--file foo.go --dir handlers/` keeps `foo.go`
-  AND everything under `handlers/`.
+  matching any one of them is kept. They combine across kinds, so
+  `--file foo.go --dir handlers/ --file '*.md'` keeps `foo.go`,
+  everything under `handlers/`, and every Markdown file.
+- **Use repeated flags, not commas.** The flag value is split on
+  commas, so `--file '*.go,*.ts'` would be parsed as two patterns
+  `*.go` and `*.ts` *only by accident of the comma split* — but a
+  pattern that legitimately needs a comma would break. Always
+  repeat the flag: `--file '*.go' --file '*.ts'`.
+- An **invalid** glob (for example an unterminated `[`) is an
+  error: the run stops before contacting any provider rather than
+  silently filtering out everything.
 
 ## Inspection
 

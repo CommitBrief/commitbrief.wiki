@@ -29,11 +29,14 @@ subcommands ignore them.
 
 | Flag | Short | Type | Default | Notes |
 |------|-------|------|---------|-------|
-| `--file <path>` | `-f` | string slice | (none) | Review only these files (repeatable). |
-| `--dir <path>` | `-d` | string slice | (none) | Review only files under these directories (repeatable). |
+| `--file <path\|glob>` | `-f` | string slice | (none) | Review only these files (repeatable). A plain path matches exactly; a value with `*`/`?`/`[` is a gitignore-style glob (e.g. `*.go`, `internal/**/*.ts`). |
+| `--dir <path\|glob>` | `-d` | string slice | (none) | Review only files under these directories (repeatable). A plain path is a `<dir>/` prefix; a glob value (e.g. `app/**`) is matched gitignore-style. |
 
 Both combine with the active scope flag and apply *after* the
-ignore layers. See [Filtering](Filtering).
+ignore layers. Globs are slash-anchored when the pattern contains a
+slash, else match the basename at any depth; repeat the flag rather
+than comma-joining patterns. An invalid glob errors before any
+provider call. See [Filtering](Filtering).
 
 ## Provider / model
 

@@ -39,6 +39,18 @@ its baseline behavior).
 There are no required headings or template variables. Use plain
 markdown with whatever sections make sense for your project.
 
+> [!NOTE]
+> **Prompt-injection scan (v1.7.0, ADR-0025).** Separately from the
+> passive immutability guard above, a non-default `COMMITBRIEF.md` (and
+> your `OUTPUT.md` template) is scanned for prompt-injection phrasing —
+> e.g. "ignore all previous instructions", "disregard the above", "you
+> are now…", "system prompt". On a match the CLI prints a **non-blocking
+> warning** to stderr (file + line numbers) and **continues** — it never
+> aborts, because it is your own file. The embedded default rules are
+> trusted and skipped. Disable with `guard.injection_scan: false`. See
+> [Secret scanner](Secret-scanner) for the related credential scan and
+> [Configuration files](Configuration-files) for the toggle.
+
 ## What the embedded default contains
 
 The embedded default (visible at `commitbrief init` time) is

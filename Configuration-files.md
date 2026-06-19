@@ -71,6 +71,10 @@ cache:
 guard:
   secret_scan: true                          # false disables the credential scanner
   token_preflight: false                      # opt-in: confirm/abort when the prompt overflows the model's context window
+  injection_scan: true                        # warn (never abort) if a non-default COMMITBRIEF.md/OUTPUT.md has injection phrasing
+  secret_patterns:                            # additive user credential regexes; built-ins always run (ADR-0024)
+    - name: "Internal Service Token"
+      regex: 'INT-[0-9]{10}'
 cost:
   warn_threshold_usd: 0.50                   # prompt-or-abort if estimated cost > threshold; <=0 disables
 command:
@@ -105,8 +109,10 @@ review:
 | `cache.enabled` | bool | `true` | `false` skips both cache reads and writes for the entire run. |
 | `cache.ttl_days` | int | `7` | Entry expiry in days. Cannot be negative. `0` → `cache.DefaultTTL` (7 days). |
 | `cache.max_size_mb` | int | `0` | On-disk cache cap in MiB. Cannot be negative. `0` = unlimited. When `>0`, each write that pushes the cache past the cap evicts the oldest entries first (the just-written entry is never evicted). Inspect with `cache stats` / `cache inspect`. |
-| `guard.secret_scan` | bool | `true` | `false` disables the pre-send credential scanner entirely. |
+| `guard.secret_scan` | bool | `true` | `false` disables the pre-send credential scanner entirely (master switch for both built-in and user patterns). |
 | `guard.token_preflight` | bool | `false` | Opt-in. When `true`, a review whose estimated prompt (chars/4 heuristic) exceeds the provider's context window prompts for confirmation on a TTY, or aborts non-interactively, before the paid call — instead of a raw provider 400. Off by default so a heuristic false positive never blocks an unguarded review (ADR-0003). |
+| `guard.secret_patterns` | list of `{name, regex}` | `[]` | **Additive** user credential regexes layered on top of the built-in eight (ADR-0024). Built-ins always run and cannot be disabled here — use `secret_scan: false` for that. On a name collision the built-in wins. Each `regex` is a Go `regexp` (RE2) expression; an invalid one aborts the review before any provider call, naming the offending pattern. As with the built-ins, only line numbers + pattern names are ever reported, never the matched text. `commitbrief config get guard.secret_patterns` lists the configured names; `config set` is rejected (edit the YAML directly, like `providers.*.pricing.*`). |
+| `guard.injection_scan` | bool | `true` | When `true`, a **non-default** `COMMITBRIEF.md` / `OUTPUT.md` is scanned for prompt-injection phrasing ("ignore previous instructions", "you are now", "system prompt", etc., case-insensitive). On a hit the CLI prints a **warning** to stderr (file + line numbers) and continues — it never aborts, because it's your own file (ADR-0025). Defense-in-depth visibility next to the passive `<project_rules>` immutability wrap. The embedded default rules are trusted and skipped. Set `false` to silence the warning. |
 | `cost.warn_threshold_usd` | float | `0.50` | Cost ceiling above which the preflight prompts (TTY) or aborts (non-TTY). `0` or negative disables. |
 | `command.default` | string | `""` | Argument string applied to a **bare** `commitbrief` (no args) — e.g. `--unstaged --cli gemini`. Bypassed the moment any flag/subcommand is passed. Empty = built-in `--staged`. Whitespace-split; no shell quoting. |
 | `commit.type` | string | `plain` | Default `--type` for [`commitbrief commit`](Commit-command). One of `plain`, `conventional`, `conventional+body`, `gitmoji`, `subject+body`. Overridden by the `--type` flag. |

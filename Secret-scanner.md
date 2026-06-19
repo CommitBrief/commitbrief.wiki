@@ -38,6 +38,34 @@ Hardcoded regex list in `internal/guard/secrets.go`. As of v1.0.0:
 Pattern names are sortable via the `guard.SecretPatternNames()`
 helper — useful if you want to audit the set from a test.
 
+## Adding your own patterns (`guard.secret_patterns`)
+
+Since **v1.7.0** (ADR-0024) you can extend the built-in list with your
+own credential regexes in config — useful for internal or
+company-specific token formats:
+
+```yaml
+guard:
+  secret_patterns:
+    - name: Internal Token
+      regex: 'INTERNAL-[A-Z0-9]{10}'
+    - name: Acme API Key
+      regex: 'acme_(live|test)_[A-Za-z0-9]{32}'
+```
+
+- **Additive only.** User patterns run *alongside* the built-ins; they
+  cannot disable or shadow one. A user entry whose `name` collides with a
+  built-in is ignored (the built-in wins). To turn the scanner off
+  entirely, use `guard.secret_scan: false`.
+- Each `regex` is a Go [`regexp`](https://pkg.go.dev/regexp/syntax) (RE2)
+  expression. An **invalid** pattern aborts the review *before* any
+  provider call, naming the offending entry.
+- As with the built-ins, only the **line number and pattern name** are
+  reported — never the matched text.
+- `commitbrief config get guard.secret_patterns` lists the configured
+  names. `config set` is rejected for this key (it is a list of objects) —
+  edit the config file directly, like `providers.*.pricing.*`.
+
 ## What the user sees
 
 When the scanner hits, stderr shows:
@@ -97,9 +125,10 @@ and the prompt is just noise.
 
 - It does NOT scan for entropy-based detections (high-entropy
   random-looking strings). Pure pattern matching only.
-- It does NOT scan for service-specific tokens not on the list
-  above (Slack tokens, Twilio SIDs, etc.). PRs to add new patterns
-  are welcome.
+- It does NOT ship built-in patterns for every service-specific
+  token (Slack tokens, Twilio SIDs, etc.). Add them yourself via
+  [`guard.secret_patterns`](#adding-your-own-patterns-guardsecret_patterns),
+  or open a PR to add a common one to the built-in set.
 - It does NOT auto-redact. The scanner only abort/prompts; it
   never rewrites the diff.
 - It does NOT scan removed-line history. A pre-existing checked-in
