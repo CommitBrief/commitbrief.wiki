@@ -64,6 +64,33 @@ provider call. See [Filtering](Filtering).
 |------|------|---------|-------|
 | `--fail-on <sev>` | string | `""` (off) | Exit 1 if any finding meets/exceeds severity. Values: `critical`, `high`, `medium`, `low`, `info`, `any`, `none`. See [Exit codes](Exit-codes). |
 | `--min-severity <sev>` | string | `""` (off) | **Display-only** filter: hide findings below this severity in the rendered output (Cards, Markdown, `--copy`). Values: `critical`, `high`, `medium`, `low`, `info`, `none`. `--json` stays complete (machine contract) and `--fail-on` always evaluates the full set, so CI gating is never weakened. An invalid value errors. |
+
+## Signal control (ADR-0027)
+
+A baseline and inline suppression cut repeat noise. Unlike `--min-severity`
+(display-only), these are **true removals**: a removed finding no longer counts
+toward `--fail-on`, no longer appears in `--json findings[]`, and is hidden from
+the render. Removed counts are reported, never silent — additive optional
+`meta.baselined` / `meta.suppressed` fields in `--json` (schema stays v1) and a
+one-line `N baselined · M suppressed` stderr footer.
+
+| Flag | Type | Default | Notes |
+|------|------|---------|-------|
+| `--update-baseline` | bool | false | Rewrite `.commitbrief/baseline.json` from the current findings (accept them all) instead of filtering this run. The file is **user-private + gitignored** (per-developer; never committed; CI/the senior gate apply no baseline). Mutually exclusive with `--no-baseline`. |
+| `--no-baseline` | bool | false | Ignore the signal-control baseline for this run (show everything, even baselined findings). Overrides `review.baseline`. Mutually exclusive with `--update-baseline`. |
+
+The fingerprint stored in the baseline is
+`sha256(File + Severity + normalize(Title))` — **resilient to line drift** (a
+finding that moves up/down the file stays baselined) and independent of the
+LLM-volatile description/snippet. Toggle the whole baseline off persistently with
+`review.baseline: false`.
+
+**Inline suppression** needs no flag: add a `commitbrief-ignore: <reason>` (or
+`commitbrief-ignore[<severity>]: <reason>`) comment on the offending line, or the
+line directly above it. A scoped marker silences only that severity; unscoped
+silences any. The comment prefix is irrelevant (`//`, `#`, `--`, `/* */`). The
+marker is read from the **added** diff lines, so it lives in committed source and
+a reviewer sees it. See [Review](Review-command#signal-control).
 | `--suggest-commit` | — | bool | false | After the review, make a second free-form call and print a single Conventional Commit message for the staged diff to stdout. **Read-only** — suggests, never writes git. Requires the staged scope (`--staged` or the default run); rejected with `--unstaged`, the `diff` subcommand, and `--json` / `--markdown` / `--output`. Works with any provider. See [Review](Review-command#suggest-a-commit-message). |
 
 ## Hidden flags
@@ -81,6 +108,7 @@ begins.
 - `--cli` × `--json`
 - `--cli` × `--markdown`
 - `--staged` × `--unstaged`
+- `--update-baseline` × `--no-baseline`
 - (compress) `--dry-run` × `--out`
 
 ## Version

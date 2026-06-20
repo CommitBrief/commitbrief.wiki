@@ -89,6 +89,49 @@ commitbrief install-hook --uninstall
 commitbrief install-hook --hook=pre-push --uninstall
 ```
 
+## pre-commit framework (`.pre-commit-hooks.yaml`)
+
+`install-hook` writes a **native git hook** script into `.git/hooks/`. If you
+already use the [pre-commit](https://pre-commit.com) framework, CommitBrief also
+ships a `.pre-commit-hooks.yaml` manifest so you can wire it in with a one-line
+entry instead — the two are **distinct**; pick whichever fits your setup.
+
+Add to your `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/CommitBrief/commitbrief
+    rev: v1.8.0
+    hooks:
+      - id: commitbrief          # language: golang — pre-commit builds the binary itself
+      # - id: commitbrief-system   # language: system — use a binary already on PATH
+```
+
+Two hook ids are published:
+
+| id | `language` | Use when |
+|----|-----------|----------|
+| `commitbrief` | `golang` | The documented default. pre-commit builds and caches the binary in an isolated environment, so a true one-line add works with no prior install. |
+| `commitbrief-system` | `system` | You installed `commitbrief` via Homebrew / Scoop / `go install` and don't want pre-commit to manage a Go toolchain. |
+
+Both run `commitbrief --staged --fail-on=high` (override `args:` to change the
+gate, e.g. `args: [--staged, --fail-on=critical]`) with `pass_filenames: false`
+(CommitBrief fetches the staged diff itself) and `stages: [pre-commit]`.
+
+The hook runs **non-interactively** (no TTY). The pre-send secret scanner therefore
+**aborts** on a detected credential rather than prompting, so a leaked secret blocks
+the commit; `--yes` does **not** bypass the secret scan. If you intentionally need to
+allow a flagged value, add `--allow-secrets` to `args:`.
+
+### `install-hook` vs. the pre-commit framework
+
+| | `install-hook` | `.pre-commit-hooks.yaml` |
+|---|---|---|
+| What it is | A native git hook script in `.git/hooks/` | A manifest the pre-commit tool reads |
+| Needs the framework | No | Yes ([pre-commit](https://pre-commit.com)) |
+| Default gate | `--fail-on=critical` (`--quiet --no-cost-check`) | `--fail-on=high` |
+| Installs the binary | No (uses the embedded absolute path) | `commitbrief` id builds it; `commitbrief-system` uses PATH |
+
 ## See also
 
 - [Review command](Review-command) — what the hook body actually runs.

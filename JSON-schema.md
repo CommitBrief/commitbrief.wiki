@@ -72,7 +72,9 @@ will not change the documented shape.
   "cost_usd": 0.0834,
   "latency_ms": 4231,
   "cached": false,
-  "timestamp": "2026-05-27T18:29:13Z"
+  "timestamp": "2026-05-27T18:29:13Z",
+  "baselined": 3,
+  "suppressed": 1
 }
 ```
 
@@ -88,6 +90,8 @@ will not change the documented shape.
 | `latency_ms` | int64 | Round-trip latency in milliseconds. Zero on a local cache hit. |
 | `cached` | bool | `true` when the entry was served from the local response cache (no provider call). |
 | `timestamp` | string (RFC 3339) | When the review completed (or was cached). |
+| `baselined` | int | **Optional** (ADR-0027). Present only when non-zero: findings removed because their fingerprint is in the user-private `.commitbrief/baseline.json`. Removed findings are gone from `findings[]`; this is the count. |
+| `suppressed` | int | **Optional** (ADR-0027). Present only when non-zero: findings removed by an inline `commitbrief-ignore` marker. |
 
 ## Degraded output
 

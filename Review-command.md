@@ -76,10 +76,15 @@ ignore layers; see [Filtering](Filtering) for the full pipeline.
     (see [Flaky-test detection](#flaky-test-detection)) is merged into
     the findings, skipping any line the model already flagged. Off via
     `--no-flaky` / `review.flaky: false`; inert for CLI-tool providers.
-11. **Render** — cards (default TTY), JSON, or markdown.
-12. **Copy** (optional) — pushes findings to clipboard via OSC 52
+11. **Signal control** (ADR-0027) — baseline then inline suppression are
+    applied as **true removals** (see [Signal control](#signal-control)):
+    findings recorded in the user-private `.commitbrief/baseline.json`, and
+    findings on a line carrying a `commitbrief-ignore` marker, are dropped
+    before fail-on / render. Counts are reported, not silent.
+12. **Render** — cards (default TTY), JSON, or markdown.
+13. **Copy** (optional) — pushes findings to clipboard via OSC 52
     plus native tools.
-13. **Fail-on** — if `--fail-on=<severity>` is set, exits non-zero
+14. **Fail-on** — if `--fail-on=<severity>` is set, exits non-zero
     when any finding meets or exceeds that severity.
 
 ## Flaky-test detection
@@ -97,6 +102,21 @@ Detected today:
   `cy.wait(<n>)`, `usleep`, `sleep(<n>)`.
 - **Unseeded randomness** (severity `low`): `Math.random`, Python `random.*`,
   Go `math/rand` globals (`rand.Intn`, …).
+- **Brittle selectors** (severity `low`, JS/TS only): absolute/positional
+  XPath (`//section[2]/button[1]`, `xpath=/…`, `By.xpath('//…')`,
+  `.locator('//…')`), CSS `:nth-child` / `:nth-of-type`, Cypress `.eq(<n>)`,
+  Playwright `.nth(<n>)`. Stable `data-testid` / role / attribute selectors are
+  **not** flagged.
+- **Over-mocking** (severity `low`): a single test function setting up more
+  than five mock/stub statements (`jest.mock`/`spyOn`/`mock*Value`,
+  `when(…).thenReturn`, `sinon.stub`, `patch(…)`/`MagicMock`,
+  `gomock`/`.EXPECT()`, Mockery `shouldReceive`). The one finding anchors at
+  the threshold-crossing setup; fixtures with two or three doubles are not
+  flagged.
+- **Time-dependent assertions** (severity `low`): a wall-clock read
+  (`time.Now()`, `Date.now()`, `new Date()`, `datetime.now/utcnow`,
+  `System.currentTimeMillis()`) used directly in an assertion instead of an
+  injected clock. A clock used only for setup is not flagged.
 
 Test files are detected by convention (`*_test.go`, `*.test.*` / `*.spec.*`,
 `test_*.py` / `*_test.py`, `*Test(s).java` / `.cs`, `*_spec.rb`, `*Test.php`,
@@ -106,6 +126,56 @@ text is localized (en/tr).
 On by default for API/mock providers. Disable per-run with `--no-flaky`, or
 persistently with `review.flaky: false` (`config set review.flaky false`).
 CLI-tool-backed plain-text providers are unaffected for now.
+
+## Signal control
+
+Three layers cut repeat noise. `--min-severity` is **display-only** (it never
+touches `--json` or `--fail-on`). The baseline and inline suppression are **true
+removals**: a removed finding no longer counts toward `--fail-on`, no longer
+appears in `--json findings[]`, and is hidden from the render. Neither is silent —
+optional additive `meta.baselined` / `meta.suppressed` fields appear in `--json`
+(the schema stays v1) and a one-line `N baselined · M suppressed` footer prints to
+stderr.
+
+### Baseline (`.commitbrief/baseline.json`, user-private)
+
+On a brownfield repo, accept the current findings once:
+
+```sh
+commitbrief --staged --update-baseline   # writes fingerprints; does NOT filter this run
+commitbrief --staged                      # later runs: only NEW findings remain
+```
+
+The baseline file is **per-developer and gitignored** — it is never committed, so
+CI and a reviewer's gate apply no baseline and see every finding (it can't hide a
+real bug from a senior). The stored fingerprint is
+`sha256(File + Severity + normalize(Title))`, which is **resilient to line drift**
+(a finding that moves up or down the file stays baselined) and ignores the
+LLM-volatile description/snippet. Re-accept any time with `--update-baseline`;
+ignore the baseline for one run with `--no-baseline`; disable persistently with
+`review.baseline: false` (`config set review.baseline false`). A missing baseline
+file is a transparent no-op.
+
+> **Limit:** the same title twice in one file (same severity) collides into one
+> fingerprint. The escape hatch is `--update-baseline`.
+
+### Inline suppression (`commitbrief-ignore`)
+
+Silence one finding with a visible, written reason — on the offending line or the
+line directly above it:
+
+```go
+result := db.Query(userInput) // commitbrief-ignore[high]: parameterized below, false positive
+```
+
+- `commitbrief-ignore: <reason>` silences **any** finding on the line.
+- `commitbrief-ignore[<severity>]: <reason>` silences **only that severity**.
+- The comment prefix is irrelevant — `//`, `#`, `--`, `/* */` all work.
+
+Markers are read from the **added** diff lines, so the suppression is part of the
+change under review and a reviewer sees it in the diff. No config gate (always
+active) — because it lives in committed, reviewer-visible source, it carries none
+of the baseline's hide-vector risk.
 
 ## Inherited global flags
 
@@ -121,6 +191,7 @@ Every flag on [Global flags](Global-flags) applies. Most relevant:
 - **Guards**: `--allow-secrets`, `--no-cost-check`, `--no-flaky`, `--yes`.
 - **CI gating**: `--fail-on=<critical|high|medium|low|info|any|none>`.
 - **Display filter**: `--min-severity=<critical|high|medium|low|info>` hides lower-severity findings from the rendered output (not `--json`/`--fail-on`).
+- **Signal control** (ADR-0027): `--update-baseline` / `--no-baseline` (and the `commitbrief-ignore` source marker) — see [Signal control](#signal-control). True removals (affect `--fail-on` and `--json`), unlike `--min-severity`.
 - **Locale**: `--lang en|tr`.
 
 ## Suggest a commit message

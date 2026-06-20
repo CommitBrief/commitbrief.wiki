@@ -105,6 +105,7 @@ provider of your choice.
 - [Cache behavior](Cache) — keys, location, TTL, and savings.
 - [Secret scanner](Secret-scanner) — the pre-send credential guard.
 - [Cost preflight](Cost-preflight) — token-cost estimation and thresholds.
+- [Signal control](Review-command#signal-control) — baseline + inline `commitbrief-ignore` suppression to cut repeat noise.
 - [`--fail-on` and exit codes](Exit-codes) — CI gating semantics.
 
 ## Reference
