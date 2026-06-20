@@ -84,6 +84,8 @@ commit:
   generate: 1                                # default --generate (alternatives to offer)
 review:
   flaky: true                                # deterministic flaky-test detector pre-pass (ADR-0022); --no-flaky overrides per-run
+  architecture: true                         # architecture-aware review (ADR-0030): read architecture.json into the prompt; --no-architecture overrides per-run
+  architecture_file: ""                      # override the architecture.json discovery path (relative to repo root, or absolute); empty = auto-discover
 ```
 
 > [!NOTE]
@@ -118,6 +120,8 @@ review:
 | `commit.type` | string | `plain` | Default `--type` for [`commitbrief commit`](Commit-command). One of `plain`, `conventional`, `conventional+body`, `gitmoji`, `subject+body`. Overridden by the `--type` flag. |
 | `commit.generate` | int | `1` | Default `--generate` for `commitbrief commit` — how many message alternatives to offer (1–10). Overridden by the `--generate` flag. |
 | `review.flaky` | bool | `true` | Run the deterministic flaky-test detector pre-pass (ADR-0022) for API/mock providers. `false` disables it; the `--no-flaky` flag overrides per-run. See [Review](Review-command#flaky-test-detection). |
+| `review.architecture` | bool | `true` | Architecture-aware review (ADR-0030): when an `architecture.json` (archlint's config) is present, inject a summary of its layers + import-boundary rules into the prompt so the LLM can flag boundary-crossing imports. One-way read; missing/malformed file = no-op. `false` disables it; `--no-architecture` overrides per-run. See [Architecture-aware review](Review-command#architecture-aware-review). |
+| `review.architecture_file` | string | `""` | Override the `architecture.json` discovery path (relative to the repo root, or absolute). Empty = auto-discover `architecture.json` at the repo root. A configured-but-missing path is an error. |
 
 ## Editing the files
 

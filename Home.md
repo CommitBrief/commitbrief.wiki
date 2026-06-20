@@ -110,6 +110,7 @@ provider of your choice.
 - [Secret scanner](Secret-scanner) — the pre-send credential guard.
 - [Cost preflight](Cost-preflight) — token-cost estimation and thresholds.
 - [Signal control](Review-command#signal-control) — baseline + inline `commitbrief-ignore` suppression to cut repeat noise.
+- [Architecture-aware review](Review-command#architecture-aware-review) — feed archlint's `architecture.json` into the review so the LLM flags boundary-crossing imports.
 - [`--fail-on` and exit codes](Exit-codes) — CI gating semantics.
 
 ## Reference

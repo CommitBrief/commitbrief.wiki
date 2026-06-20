@@ -60,7 +60,10 @@ ignore layers; see [Filtering](Filtering) for the full pipeline.
      with `--allow-secrets`. `--yes` does NOT bypass the scanner
      (since v0.9.1).
 6. **Build prompt** — wraps rules content in `<project_rules>...</project_rules>`
-   XML, appends a language directive, appends the diff.
+   XML; if `review.architecture` is on and an `architecture.json` is present,
+   inserts an `<architecture_constraints>` block (see
+   [Architecture-aware review](#architecture-aware-review)); appends the
+   severity rubric, response-format contract, a language directive, and the diff.
 7. **Cache lookup** — SHA-256 cache key over
    `diff + system_prompt + provider + model + lang + schema_version`.
    Hit replays the cached response; miss continues.
@@ -127,6 +130,71 @@ On by default for API/mock providers. Disable per-run with `--no-flaky`, or
 persistently with `review.flaky: false` (`config set review.flaky false`).
 CLI-tool-backed plain-text providers are unaffected for now.
 
+## Architecture-aware review
+
+CommitBrief can make a review **architecture-aware** by reading the
+`architecture.json` produced by its sibling tool
+[archlint](https://github.com/muhammetsafak/archlint) — a deterministic linter
+for import-boundary rules. When the file is present, CommitBrief renders a
+compact summary of its declared **layers** (sets of path prefixes) and their
+**allowed / forbidden import edges** into the prompt as a distinct
+`<architecture_constraints>` block. The reviewer can then flag a diff that
+crosses a declared boundary — for example, an `import` that adds a `domain → db`
+dependency the architecture forbids.
+
+This is a strict **one-way read** of archlint's public config: CommitBrief never
+lints the import graph itself and never enforces anything — archlint owns
+enforcement (run `archlint check` in CI for the deterministic gate). CommitBrief
+only *informs the LLM* so it can reason about the change.
+
+### `architecture.json`
+
+The minimal shape CommitBrief reads (other archlint keys such as `module` and
+`aliases` are ignored):
+
+```json
+{
+  "layers": {
+    "domain": ["internal/domain"],
+    "db":     ["internal/db"],
+    "http":   ["internal/http"]
+  },
+  "rules": {
+    "domain": [],
+    "db":     ["domain"],
+    "http":   ["domain", "db"]
+  }
+}
+```
+
+`layers` maps a layer name to its repo-relative path prefixes; `rules` maps a
+layer to the layers it is **allowed** to import (`[]` = may import no other
+layer; a same-layer import is always allowed). CommitBrief derives the forbidden
+edges by complementing the allow-list against the declared layers, so the block
+tells the model both what each layer may and must **not** import.
+
+### Behavior
+
+- **On by default** (`review.architecture: true`), but inert unless an
+  `architecture.json` actually exists.
+- The discovery path is the repo root by default; override it with
+  `review.architecture_file` (relative to the repo root, or absolute) —
+  e.g. `config set review.architecture_file config/architecture.json`.
+- A **missing or malformed** file is a transparent no-op: the review proceeds
+  exactly as if the feature were off (it never breaks a review). A path you set
+  explicitly via `review.architecture_file` that doesn't exist is an error,
+  so a typo surfaces instead of silently disabling the feature.
+- Disable per-run with `--no-architecture`, or persistently with
+  `review.architecture: false` (`config set review.architecture false`).
+- The architecture block folds into the system prompt, so **editing
+  `architecture.json` invalidates stale cached reviews** automatically; a repo
+  without the file keeps a byte-identical cache key (no mass invalidation).
+- Applies to the `review` (default) and `dry-run` paths. `dry-run` includes the
+  block in its token/cost estimate so the estimate matches the real run.
+
+The block summary is bounded in size (layers and edges are capped) to keep the
+added token cost small.
+
 ## Signal control
 
 Three layers cut repeat noise. `--min-severity` is **display-only** (it never
@@ -188,7 +256,7 @@ Every flag on [Global flags](Global-flags) applies. Most relevant:
   mutually exclusive with `--provider` AND with `--json` /
   `--markdown` since CLI providers emit pre-formatted text).
 - **Cache**: `--no-cache` to bypass.
-- **Guards**: `--allow-secrets`, `--no-cost-check`, `--no-flaky`, `--yes`.
+- **Guards**: `--allow-secrets`, `--no-cost-check`, `--no-flaky`, `--no-architecture`, `--yes`.
 - **CI gating**: `--fail-on=<critical|high|medium|low|info|any|none>`.
 - **Display filter**: `--min-severity=<critical|high|medium|low|info>` hides lower-severity findings from the rendered output (not `--json`/`--fail-on`).
 - **Signal control** (ADR-0027): `--update-baseline` / `--no-baseline` (and the `commitbrief-ignore` source marker) — see [Signal control](#signal-control). True removals (affect `--fail-on` and `--json`), unlike `--min-severity`.

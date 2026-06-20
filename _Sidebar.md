@@ -60,6 +60,7 @@
 - [Cache behavior](Cache)
 - [Secret scanner](Secret-scanner)
 - [Cost preflight](Cost-preflight)
+- [Architecture-aware review](Review-command#architecture-aware-review)
 - [Exit codes](Exit-codes)
 
 **Reference**

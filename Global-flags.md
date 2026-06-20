@@ -55,6 +55,7 @@ provider call. See [Filtering](Filtering).
 | `--allow-secrets` | bool | false | Bypass the pre-send secret scanner. Use with care. |
 | `--no-cost-check` | bool | false | Skip the pre-send cost estimate prompt. |
 | `--no-flaky` | bool | false | Skip the deterministic flaky-test detector pre-pass (ADR-0022). Overrides `review.flaky`. Inert for CLI-tool-backed providers. See [Review](Review-command#flaky-test-detection). |
+| `--no-architecture` | bool | false | Skip architecture-aware review (ADR-0030): do not read `architecture.json` into the prompt for this run. Overrides `review.architecture`. See [Architecture-aware review](Review-command#architecture-aware-review). |
 | `--show-prompt` | bool | false | Print the exact system + user prompt that would be sent to the model, then exit. **No provider call, no cache lookup, no cost.** Reflects every prompt-shaping flag (scope, `--with-context`, `--cli` / `--provider`, `--lang`) and honours `--output`. A transparency inspector for "what exactly leaves my machine?" — fuller than `dry-run`, which shows only metadata. |
 | `--yes` (`-y`) | bool | false | Auto-confirm prompts (pre-send `.commitbrief/` guard, init overwrite, cache clear). Since v0.9.1, `--yes` does **not** bypass the secret scanner or cost preflight — use the dedicated flags above. |
 
