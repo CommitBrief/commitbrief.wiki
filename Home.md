@@ -37,6 +37,7 @@ provider of your choice.
 | Gate CI on severity | `commitbrief --fail-on=high` | [Exit codes](Exit-codes) |
 | Get machine-readable output | `commitbrief --json` | [Output formats](Output-formats) |
 | Install a git hook | `commitbrief install-hook` | [install-hook](Install-hook-command) |
+| Let an AI agent review before it submits | `commitbrief mcp` | [MCP server](MCP-server) |
 | Diagnose a broken setup | `commitbrief doctor` | [doctor](Doctor-command) |
 
 ## Getting started
@@ -67,6 +68,7 @@ provider of your choice.
 
 **Integration**
 - [`install-hook`](Install-hook-command) — wire CommitBrief into a git hook.
+- [`mcp`](MCP-server) — run an MCP server so an AI agent/host can call CommitBrief as a review gate.
 
 **Inspect (no tokens spent)**
 - [`dry-run`](Dry-run-command) — show the resolved pipeline and cost estimate.
