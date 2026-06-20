@@ -38,6 +38,7 @@ provider of your choice.
 | Get machine-readable output | `commitbrief --json` | [Output formats](Output-formats) |
 | Install a git hook | `commitbrief install-hook` | [install-hook](Install-hook-command) |
 | Let an AI agent review before it submits | `commitbrief mcp` | [MCP server](MCP-server) |
+| Gate a change against a policy budget | `commitbrief guard` | [Guard](Guard-command) |
 | Diagnose a broken setup | `commitbrief doctor` | [doctor](Doctor-command) |
 
 ## Getting started
@@ -69,6 +70,7 @@ provider of your choice.
 **Integration**
 - [`install-hook`](Install-hook-command) — wire CommitBrief into a git hook.
 - [`mcp`](MCP-server) — run an MCP server so an AI agent/host can call CommitBrief as a review gate.
+- [`guard`](Guard-command) — gate a review against a declarative `.commitbrief/policy.yml` (a per-severity budget, richer than `--fail-on`).
 
 **Inspect (no tokens spent)**
 - [`dry-run`](Dry-run-command) — show the resolved pipeline and cost estimate.

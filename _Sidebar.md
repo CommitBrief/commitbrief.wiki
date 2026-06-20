@@ -26,6 +26,7 @@
 **Commands · integration**
 - [`install-hook`](Install-hook-command)
 - [`mcp` server](MCP-server)
+- [`guard` policy gate](Guard-command)
 
 **Commands · inspect**
 - [`dry-run`](Dry-run-command)
