@@ -130,6 +130,31 @@ On by default for API/mock providers. Disable per-run with `--no-flaky`, or
 persistently with `review.flaky: false` (`config set review.flaky false`).
 CLI-tool-backed plain-text providers are unaffected for now.
 
+### Sandbox-rerun confirmation (opt-in)
+
+The rules above *infer* flakiness from anti-patterns. **Sandbox-rerun** raises
+confidence by actually **re-running a flagged test in isolation N times** and
+classifying it by the observed pass/fail mix:
+
+- **mixed** pass + fail → **confirmed flaky** (the finding is kept; its
+  suggestion notes the empirical confirmation);
+- **all fail** → a **real failure** — the test is genuinely red, so the note
+  says so plainly; it is not quarantined as a flake;
+- **all pass** → **transient / resolved** — the flake did not reproduce, so the
+  finding is **demoted to `info`** and won't trip a commit-stage `--fail-on`.
+
+Enable it with `--sandbox-rerun[=N]` (a bare `--sandbox-rerun` uses N=5;
+`--sandbox-rerun=3` sets N) or persistently with `review.sandbox_rerun: <N>`
+(`config set review.sandbox_rerun 5`; `0` = off, the default). Precedence:
+`--sandbox-rerun` > `review.sandbox_rerun` > off.
+
+The test runner itself is a **bound seam** — `func(ctx, testID) (passed bool,
+err error)`. CommitBrief ships the rerun orchestration (the N-rerun loop, the
+classification, and an early exit once a mixed result is proven) but binds no
+language-specific runner yet, so the flag/config is reserved and is a
+transparent **no-op** until a runner is wired. It is **off by default**, so
+existing behaviour is unchanged.
+
 ## Architecture-aware review
 
 CommitBrief can make a review **architecture-aware** by reading the
@@ -256,7 +281,7 @@ Every flag on [Global flags](Global-flags) applies. Most relevant:
   mutually exclusive with `--provider` AND with `--json` /
   `--markdown` since CLI providers emit pre-formatted text).
 - **Cache**: `--no-cache` to bypass.
-- **Guards**: `--allow-secrets`, `--no-cost-check`, `--no-flaky`, `--no-architecture`, `--yes`.
+- **Guards**: `--allow-secrets`, `--no-cost-check`, `--no-flaky`, `--sandbox-rerun[=N]`, `--no-architecture`, `--yes`.
 - **CI gating**: `--fail-on=<critical|high|medium|low|info|any|none>`.
 - **Display filter**: `--min-severity=<critical|high|medium|low|info>` hides lower-severity findings from the rendered output (not `--json`/`--fail-on`).
 - **Signal control** (ADR-0027): `--update-baseline` / `--no-baseline` (and the `commitbrief-ignore` source marker) — see [Signal control](#signal-control). True removals (affect `--fail-on` and `--json`), unlike `--min-severity`.

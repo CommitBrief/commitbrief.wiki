@@ -84,6 +84,7 @@ commit:
   generate: 1                                # default --generate (alternatives to offer)
 review:
   flaky: true                                # deterministic flaky-test detector pre-pass (ADR-0022); --no-flaky overrides per-run
+  sandbox_rerun: 0                            # opt-in sandbox-rerun confirmation (ADR-0022): re-run a flagged test N times in isolation; 0 = off; --sandbox-rerun[=N] overrides per-run
   architecture: true                         # architecture-aware review (ADR-0030): read architecture.json into the prompt; --no-architecture overrides per-run
   architecture_file: ""                      # override the architecture.json discovery path (relative to repo root, or absolute); empty = auto-discover
 ```
