@@ -74,7 +74,9 @@ will not change the documented shape.
   "cached": false,
   "timestamp": "2026-05-27T18:29:13Z",
   "baselined": 3,
-  "suppressed": 1
+  "suppressed": 1,
+  "retry_count": 1,
+  "degrade_reason": "prose"
 }
 ```
 
@@ -92,11 +94,13 @@ will not change the documented shape.
 | `timestamp` | string (RFC 3339) | When the review completed (or was cached). |
 | `baselined` | int | **Optional** (ADR-0027). Present only when non-zero: findings removed because their fingerprint is in the user-private `.commitbrief/baseline.json`. Removed findings are gone from `findings[]`; this is the count. |
 | `suppressed` | int | **Optional** (ADR-0027). Present only when non-zero: findings removed by an inline `commitbrief-ignore` marker. |
+| `retry_count` | int | **Optional** (ADR-0031). Present only when a repair retry ran: number of repair retries issued on this live review (`1`). Live-call-only — omitted on a cache hit. |
+| `degrade_reason` | string | **Optional** (ADR-0031). Present only when the review degraded to markdown-fallback: one of `empty`, `prose`, `malformed-json`, `schema`, `retry-error`. Live-call-only. |
 
 ## Degraded output
 
-When the LLM produced unparseable JSON (and the one-shot retry also
-failed), the schema still validates but degrades:
+When the LLM produced unparseable JSON (and the repair-oriented retry —
+ADR-0031 — also failed), the schema still validates but degrades:
 
 - `findings` is `[]` (empty array, type preserved).
 - `content` carries the raw LLM response so downstream tools can

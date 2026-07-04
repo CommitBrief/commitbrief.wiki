@@ -62,9 +62,11 @@ Ollama supports OpenAI-compatible JSON mode for many models;
 CommitBrief uses the standard chat-completion endpoint with a
 prompt-side JSON contract. Reliability depends on the model — a
 small instruct model may produce malformed JSON more often than
-the API providers, in which case the retry-once-then-degrade
-fallback kicks in (a `warning: LLM produced malformed JSON;
-falling back to plain-text view.` is emitted on stderr).
+the API providers, in which case the recovery ladder kicks in
+(ADR-0031): valid JSON wrapped in ` ```json ` fences is salvaged
+with no retry, a genuine parse failure triggers one repair-oriented
+retry, and only a second failure degrades (a `warning: LLM produced
+malformed JSON; falling back to plain-text view.` on stderr).
 
 ## See also
 

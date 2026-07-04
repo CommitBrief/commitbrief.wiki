@@ -30,10 +30,12 @@ matching environment variable above.
 Unlike the OpenAI provider, these do **not** send a `response_format`
 JSON-schema directive — their strict-JSON support varies by provider and
 model. The findings JSON shape comes from the system prompt's contract,
-and the [retry-once-then-degrade](Output-formats) pipeline handles output
-that doesn't parse (it falls back to rendering the raw text), exactly the
-way Ollama works. In practice capable models follow the prompt; smaller
-ones may degrade to plain-text output.
+and the [salvage → repair-retry → degrade](Output-formats) pipeline
+(ADR-0031) handles output that doesn't parse — fenced JSON is salvaged
+with no retry, a real parse failure gets one repair-oriented retry, and
+only then does it fall back to rendering the raw text — exactly the way
+Ollama works. In practice capable models follow the prompt; smaller ones
+may degrade to plain-text output.
 
 ## Pricing
 
