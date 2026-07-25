@@ -210,6 +210,16 @@ unconditionally, regardless of flag or config — see
 > deliberate scope cut, not an oversight: a hand-rolled multi-language scanner
 > went through three rounds of confident-but-wrong test names before being
 > replaced by the exact, parser-based Go-only resolver.
+>
+> Resolution additionally skips any file the Go toolchain would not compile on
+> **the machine running the review**: an unsatisfied `//go:build` constraint, a
+> GOOS-suffixed name like `_windows_test.go` on Linux, or anything under
+> `testdata/`. Note this includes build tags your own `sandbox_command`
+> supplies — putting `-tags=integration` in the command does **not** make an
+> `//go:build integration` file resolvable, so those tests keep the static
+> finding and skip confirmation. The trade is deliberate: the alternative is
+> emitting a name `go test` cannot select, which exits 0 and reports a real
+> flake as "did not reproduce" without ever running it.
 
 See ADR-0033 (the maintainer's private decision-record SSOT) for the full
 execution-boundary rationale.
