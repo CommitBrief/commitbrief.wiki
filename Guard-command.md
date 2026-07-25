@@ -30,6 +30,20 @@ total: 20          # optional overall cap on actionable findings
 Severities are the canonical five (`critical`, `high`, `medium`, `low`, `info`).
 A severity that is absent — or set to `~` — is unlimited.
 
+## Sharing the policy with your team
+
+CommitBrief adds `.commitbrief/` to your `.gitignore` the first time it writes
+a cache entry, which also ignores the policy file. To version-control the
+gate, add a negation below that line:
+
+```gitignore
+.commitbrief/
+!.commitbrief/policy.yml
+```
+
+The baseline (`.commitbrief/baseline.json`) is deliberately **not** shared — it
+is per-developer, so it can never hide a finding from CI or a reviewer.
+
 ## Two modes
 
 **Run-mode** (default) reviews the diff and evaluates the result. It reuses the
@@ -87,6 +101,19 @@ and the per-severity counts). With `--json` it emits a machine verdict:
   ]
 }
 ```
+
+## Sandbox-rerun is suppressed
+
+Run-mode drives the review through the same `runReviewForMCP` seam
+`commitbrief mcp` uses, so if you've configured `review.sandbox_rerun` **and**
+`review.sandbox_command` (see [Review: sandbox-rerun confirmation](Review-command#sandbox-rerun-confirmation-opt-in)),
+**`guard` never runs it** — unconditionally, regardless of flag or config,
+with no override. The flaky detector's static findings are still evaluated
+against the policy as usual; only the empirical rerun confirmation is
+skipped, so a flagged test is gated at the static-only confidence level. This
+is deliberate: `guard` is meant to run non-interactively (often in CI), and a
+policy gate must not be the thing that arms unattended code execution. See
+ADR-0033 §6 for the full rationale.
 
 ## `guard` vs `--fail-on`
 

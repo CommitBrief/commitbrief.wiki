@@ -148,12 +148,71 @@ Enable it with `--sandbox-rerun[=N]` (a bare `--sandbox-rerun` uses N=5;
 (`config set review.sandbox_rerun 5`; `0` = off, the default). Precedence:
 `--sandbox-rerun` > `review.sandbox_rerun` > off.
 
-The test runner itself is a **bound seam** — `func(ctx, testID) (passed bool,
-err error)`. CommitBrief ships the rerun orchestration (the N-rerun loop, the
-classification, and an early exit once a mixed result is proven) but binds no
-language-specific runner yet, so the flag/config is reserved and is a
-transparent **no-op** until a runner is wired. It is **off by default**, so
-existing behaviour is unchanged.
+**Confirmation requires a double opt-in.** A positive `--sandbox-rerun`/
+`review.sandbox_rerun` alone is not enough — you also need a non-empty
+`review.sandbox_command`, the runner CommitBrief actually executes. Either one
+without the other stays a no-op:
+
+```yaml
+review:
+  sandbox_rerun: 5
+  sandbox_command: ["go", "test", "-count=1", "-run", "^{{.Test}}$", "./..."]
+```
+
+`sandbox_command` is a **list of argv elements, not a shell string**. Each
+element is rendered as a Go `text/template` over `{{.File}}` (repo-relative,
+slash-normalized), `{{.Line}}` (int), and `{{.Test}}` (the enclosing test
+function name), then the rendered argv is handed straight to
+`exec.CommandContext` — **no shell is invoked**, so there is no
+quoting/injection surface. `config set review.sandbox_command` is **rejected**
+— it's hand-edit only, the same treatment `guard.secret_patterns` gets, since
+a config key that can arm code execution deserves extra friction.
+
+CommitBrief ships no built-in test runner for any language — your own command
+is the runner, and CommitBrief only renders the template and observes the
+exit code. Each rerun attempt is bounded by its own **2-minute timeout**, so
+one hung test costs one attempt (recorded as unobserved, never mistaken for a
+fail), not the whole review. A stderr notice names the **configured command
+template** — the un-rendered argv, with placeholders like `{{.Test}}` still
+literal — once per review, before any finding's target is even known; this is
+the review path's first code-execution stage, so it is never silent about it.
+
+The command runs against the **working tree**, not the staged snapshot a
+review may be scoped to: whatever is on disk is what actually gets executed,
+so test-name resolution reads the same tree the command sees. A staged-only
+review whose worktree has diverged from the index gets a rerun verdict about
+the worktree's version of the test, not the staged one under review — the
+stderr notice above is the mitigation, making it visible every time.
+
+> [!IMPORTANT]
+> **Sandbox-rerun is not cached.** The flaky pre-pass — including any bound
+> sandbox-rerun confirmation — runs *before* the cache lookup, so it merges
+> into both a cache hit and a fresh provider call. A repeated review against
+> the same diff still re-executes `sandbox_command`, even though the review
+> body itself comes from cache and the footer reports `Saved`. Total cost
+> scales with how many findings get flagged — worst case
+> `findings × N × 2 minutes` — with no cap and no progress indicator while it
+> runs.
+
+**`commitbrief mcp` and `commitbrief guard` never run the bound command**,
+unconditionally, regardless of flag or config — see
+[MCP server](MCP-server#sandbox-rerun-is-suppressed) and
+[`guard`](Guard-command#sandbox-rerun-is-suppressed).
+
+> [!IMPORTANT]
+> **Test-name resolution is Go-only.** `{{.Test}}` is resolved by parsing
+> `*_test.go` files with Go's own `go/parser`; every other language returns no
+> name. When a finding's test name can't be resolved, that finding **skips
+> the rerun** (with a stderr warning) and keeps its bare, unconfirmed static
+> finding — it never falls back to running the whole suite. Python, JS, PHP,
+> and Java tests keep **full static flaky detection** (all 5 rules above still
+> apply); they just never get sandbox-rerun confirmation. This was a
+> deliberate scope cut, not an oversight: a hand-rolled multi-language scanner
+> went through three rounds of confident-but-wrong test names before being
+> replaced by the exact, parser-based Go-only resolver.
+
+See ADR-0033 (the maintainer's private decision-record SSOT) for the full
+execution-boundary rationale.
 
 ## Architecture-aware review
 

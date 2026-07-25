@@ -111,6 +111,20 @@ Requests the host sends (one per line), and the responses the server returns:
 //    ]}}
 ```
 
+## Sandbox-rerun is suppressed
+
+If you've configured `review.sandbox_rerun` **and** `review.sandbox_command`
+(see [Review: sandbox-rerun confirmation](Review-command#sandbox-rerun-confirmation-opt-in)),
+be aware that **it never runs through the MCP `review` tool** — unconditionally,
+regardless of flag or config, with no override. The flaky **detector** still
+runs and its findings are still returned; only the empirical rerun
+confirmation is skipped, so a flagged test stays at the static-only confidence
+level through this path even though a terminal `commitbrief` review with the
+same config would confirm it. This is not a bug to work around: an agent host
+must not execute repository code unattended, so `mcp` (and `guard`, which
+shares the same seam) deliberately never binds the runner. See ADR-0033 §6 for
+the full rationale.
+
 ## Notes and limits
 
 - **One review at a time.** The server is single-connection and processes requests
