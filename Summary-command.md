@@ -74,6 +74,11 @@ no attribution.
 | `-o, --output <file>` | stdout | Write the digest to a file instead of stdout. |
 | `--lang <code>` | from config | Output language (e.g. `tr`). The digest is written in this language. |
 | `-f, --file` / `-d, --dir` | — | Narrow to these files / directories (repeatable). |
+| `--exclude-file` / `--exclude-dir` | — | Skip these files / directories (repeatable); applied after the include filters, so an exclusion wins. |
+| `--author` / `--committer` | — | Summarize only these people's commits (repeatable; name or email). Replaces the staged/unstaged scope with a commit walk. |
+| `--start-date` / `--end-date` | — | `YYYY-MM-DD` bounds on the author date, both inclusive. |
+| `--text` | — | Only commits whose message — or whose branch name — contains this text. |
+| `--max-commits` / `--merges` | 200 / off | Cap the commit selection; keep merge commits. Modifiers: they need one of the filters above. |
 | `--provider`, `--model`, `--cli` | from config | Select the backend, identical to a review. `--cli claude\|gemini\|codex` uses a host CLI tool. |
 | `--with-context` | off | CLI providers only — let the host CLI agent read files beyond the diff to ground the digest. Errors on an API provider. See [`--with-context`](Review-command#--with-context). |
 | `--no-cost-check`, `--allow-secrets`, `--no-cache` | off | Same meaning as on a review. |

@@ -36,8 +36,21 @@ a full URL.
 | `--no-post` | `false` | Review the PR diff and print **locally** — write nothing to GitHub. See [Read-only mode](#read-only-mode---no-post) below. |
 
 Inherited globals that apply: `--provider` / `--model` / `--lang`,
-`--no-cache`, `--allow-secrets`, `--verbose` / `--quiet`. Under
+`--no-cache`, `--allow-secrets`, `--verbose` / `--quiet`, and the path
+filters `--file` / `--dir` / `--exclude-file` / `--exclude-dir`. Under
 `--no-post` the local-render globals also apply (see below).
+
+> The path filters now apply on the **posting** path too. Before
+> v1.15.0 only `--no-post` honoured them, so a narrowed run that
+> commented on GitHub reviewed a different file set than the same
+> command with `--no-post`.
+
+The **commit filters** (`--author`, `--committer`, `--start-date`,
+`--end-date`, `--text`) are **rejected** here: the PR diff comes from
+`gh pr diff`, not from local git history, so there is no commit walk to
+narrow. To filter by author or date, check the branch out and use
+[`diff`](Diff-command) with a range:
+`commitbrief diff main..pr-branch --author alice`.
 
 ## Read-only mode (`--no-post`)
 

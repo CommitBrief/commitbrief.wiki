@@ -34,6 +34,33 @@ All arguments are optional. With no arguments it reviews the staged diff
 | `fail_on` | string | — | `critical \| high \| medium \| low \| info \| any \| none` — report a gate failure when a finding meets/exceeds this severity. Findings are still returned. |
 | `min_severity` | string | — | `critical \| high \| medium \| low \| info \| none` — hide findings below this severity in the returned set (the gate still sees the full set) |
 | `no_flaky` | boolean | `false` | skip the deterministic flaky-test detector |
+| `file` | string[] | — | review only these files; exact path, or a gitignore-style glob when the value contains `*`/`?`/`[` |
+| `dir` | string[] | — | review only files under these directories (or matching dir globs) |
+| `exclude_file` | string[] | — | skip these files or globs; applied after `file`, so an exclusion wins |
+| `exclude_dir` | string[] | — | skip files under these directories or matching dir globs |
+| `author` | string[] | — | review only commits by these authors — case-insensitive substring of the name **or** the email; multiple values are OR'd |
+| `committer` | string[] | — | same, on the committer identity |
+| `start_date` | string | — | `YYYY-MM-DD`; commits with author date on or after this day, inclusive |
+| `end_date` | string | — | `YYYY-MM-DD`; commits with author date on or before this day, inclusive |
+| `text` | string | — | commits whose message contains this text, plus commits unique to a branch whose name contains it |
+| `max_commits` | integer | `0` (⇒ 200) | cap the commit selection |
+| `merges` | boolean | `false` | keep merge commits, which are excluded by default |
+
+The path and commit filters are **new in v1.15.0**. Before that the
+`file`/`dir` narrowing was unreachable over MCP at all: the reuse seam resets
+the CLI's global flag state, so there was no channel for it.
+
+Setting any of `author` / `committer` / `start_date` / `end_date` / `text`
+switches the scope to a **commit walk** — the returned diff is the
+concatenation of the matching commits' patches, and `staged` / `unstaged` do
+not apply (the handler leaves the scope unset for you). The returned document
+carries `meta.filtered_commits` so the host can see how many commits went in.
+Different filter kinds are AND'd, multiple values of one kind are OR'd. See
+[Filtering](Filtering#commit-filters).
+
+Unknown arguments are a tool error, not a silent no-op — the schema is
+`additionalProperties: false` and decoding rejects unknown fields, so a typo
+like `failon` surfaces immediately.
 
 The tool result has two content blocks:
 

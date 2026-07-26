@@ -76,7 +76,8 @@ will not change the documented shape.
   "baselined": 3,
   "suppressed": 1,
   "retry_count": 1,
-  "degrade_reason": "prose"
+  "degrade_reason": "prose",
+  "filtered_commits": 12
 }
 ```
 
@@ -96,6 +97,7 @@ will not change the documented shape.
 | `suppressed` | int | **Optional** (ADR-0027). Present only when non-zero: findings removed by an inline `commitbrief-ignore` marker. |
 | `retry_count` | int | **Optional** (ADR-0031). Present only when a repair retry ran: number of repair retries issued on this live review (`1`). Live-call-only — omitted on a cache hit. |
 | `degrade_reason` | string | **Optional** (ADR-0031). Present only when the review degraded to markdown-fallback: one of `empty`, `prose`, `malformed-json`, `schema`, `retry-error`. Live-call-only. |
+| `filtered_commits` | int | **Optional** (ADR-0035). Present only when the commit filters (`--author`, `--committer`, `--start-date`, `--end-date`, `--text`) selected a commit set: how many commits' patches were concatenated into the reviewed diff. Unlike `baselined`/`suppressed` this describes what went **into** the review, not what was removed from `findings[]`. Omitted on a staged/unstaged/range review. |
 
 ## Degraded output
 

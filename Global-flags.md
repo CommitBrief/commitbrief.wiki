@@ -31,12 +31,39 @@ subcommands ignore them.
 |------|-------|------|---------|-------|
 | `--file <path\|glob>` | `-f` | string slice | (none) | Review only these files (repeatable). A plain path matches exactly; a value with `*`/`?`/`[` is a gitignore-style glob (e.g. `*.go`, `internal/**/*.ts`). |
 | `--dir <path\|glob>` | `-d` | string slice | (none) | Review only files under these directories (repeatable). A plain path is a `<dir>/` prefix; a glob value (e.g. `app/**`) is matched gitignore-style. |
+| `--exclude-file <path\|glob>` | — | string slice | (none) | Skip these files (repeatable). Identical matching rules to `--file`, applied *after* it. |
+| `--exclude-dir <path\|glob>` | — | string slice | (none) | Skip files under these directories (repeatable). Applied *after* `--dir`. |
 
-Both combine with the active scope flag and apply *after* the
+All four combine with the active scope flag and apply *after* the
 ignore layers. Globs are slash-anchored when the pattern contains a
 slash, else match the basename at any depth; repeat the flag rather
 than comma-joining patterns. An invalid glob errors before any
-provider call. See [Filtering](Filtering).
+provider call. The denylist runs last, so **an exclusion always wins**:
+`--dir internal --exclude-dir internal/cli`. See [Filtering](Filtering).
+
+## Commit selection
+
+These pick a **set of commits** instead of a diff, so they replace
+`--staged` / `--unstaged` rather than combining with them (neither
+scope has commits yet). Not accepted by
+[`commit`](Commit-command) or [`remote pr`](Remote-pr-command).
+
+| Flag | Type | Default | Notes |
+|------|------|---------|-------|
+| `--author <person>` | string slice | (none) | Commits authored by this person — case-insensitive substring of the **name or the email** (repeatable; multiple values are OR'd). |
+| `--committer <person>` | string slice | (none) | Same, on the committer identity. Differs from the author after a rebase or cherry-pick. |
+| `--start-date <YYYY-MM-DD>` | string | (none) | Author date on or after this day, **inclusive**. Strict format — not git's approxidate. |
+| `--end-date <YYYY-MM-DD>` | string | (none) | Author date on or before this day, **inclusive** (expanded to `23:59:59` local, unlike git's bare `--until`). |
+| `--text <string>` | string | (none) | Commit message contains this text, **or** the commit is unique to a branch whose name contains it. Case-insensitive. |
+| `--max-commits <N>` | int | `0` (⇒ 200) | Cap the selection. Truncation is always reported, even under `--quiet`. |
+| `--merges` | bool | false | Keep merge commits, which are excluded by default. |
+
+Different kinds are AND'd, multiple values of one kind are OR'd. With
+no positional range the walk covers `HEAD`; a subcommand's range bounds
+it (`commitbrief diff main..develop --author alice`). `--merges` and
+`--max-commits` are modifiers — using either without a selecting filter
+is an error. The reviewed diff is the **concatenation** of the matching
+commits' patches. Full detail in [Filtering](Filtering#commit-filters).
 
 ## Provider / model
 
@@ -112,6 +139,14 @@ begins.
 - `--staged` × `--unstaged`
 - `--update-baseline` × `--no-baseline`
 - (compress) `--dry-run` × `--out`
+
+Checked at run time rather than by cobra:
+
+- `--staged` / `--unstaged` × any commit filter (`--author`,
+  `--committer`, `--start-date`, `--end-date`, `--text`) — a commit
+  walk has no index or working tree to read.
+- `--merges` / `--max-commits` without a commit filter — a modifier
+  with nothing to modify.
 
 ## Version
 

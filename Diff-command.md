@@ -37,13 +37,39 @@ parse the arg list at all.
 
 ## Filters on top
 
-The global `--file` / `--dir` flags layer on top of the git-side
-pathspec. They are applied after the diff is parsed:
+The global `--file` / `--dir` / `--exclude-file` / `--exclude-dir` flags
+layer on top of the git-side pathspec. They are applied after the diff
+is parsed:
 
 ```sh
 commitbrief diff HEAD~3 HEAD --dir docs/
 commitbrief diff main...feature --file src/main.go
+commitbrief diff main...feature --dir src --exclude-dir src/generated
 ```
+
+## Commit filters change what the args mean
+
+Adding a commit filter (`--author`, `--committer`, `--start-date`,
+`--end-date`, `--text`) switches the acquisition path: instead of
+forwarding the args to `git diff`, they **bound a commit walk**, and the
+reviewed diff becomes the concatenation of the matching commits'
+patches.
+
+```sh
+# Only Alice's commits on the feature branch.
+commitbrief diff main..develop --author alice
+
+# Last week's work under internal/, tests excluded.
+commitbrief diff main..develop --start-date 2026-07-19 \
+  --dir internal --exclude-file '*_test.go'
+```
+
+Because the args now feed `git log` rather than `git diff`, they must
+be plain refs. A `--` pathspec or a git flag in the positional list is
+refused with a clear error rather than silently reviewing the wrong
+commits — use `--file`/`--dir` for the path narrowing instead.
+
+See [Filtering](Filtering#commit-filters) for the full semantics.
 
 ## Pipeline
 

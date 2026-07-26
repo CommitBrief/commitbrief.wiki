@@ -48,6 +48,21 @@ failing `pre-commit` hook surfaces as an error.
 Defaults resolve **flag > config > built-in**. The `commit.type` and
 `commit.generate` config keys set the defaults when the flags are omitted.
 
+## Rejected flags
+
+`commit` describes the **whole staged index** and then commits it, so a
+flag that would narrow only the *description* is refused rather than
+silently ignored:
+
+- `--json` / `--markdown` / `--output` — there are no findings to
+  serialize; the message goes to git, not to a renderer.
+- `--file` / `--dir` / `--exclude-file` / `--exclude-dir` — the message
+  would describe a subset while `git commit` commits everything staged.
+- `--author` / `--committer` / `--start-date` / `--end-date` / `--text`
+  — these select existing commits, and the staged index has none yet.
+  To describe commits that already exist, use
+  [`summary`](Summary-command) with the same filters.
+
 ## Message types
 
 | `--type` | Output |

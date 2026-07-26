@@ -18,8 +18,12 @@ commitbrief dry-run [--staged|--unstaged] [global-flags...]
 ```
 
 `dry-run` re-binds the same scope flags as the root command, so
-`--staged` (default) and `--unstaged` work the same way. `--file` /
-`--dir` path filters apply.
+`--staged` (default) and `--unstaged` work the same way. Every filter
+applies: the `--file` / `--dir` allowlist, the `--exclude-file` /
+`--exclude-dir` denylist, and the commit filters (`--author`,
+`--committer`, `--start-date`, `--end-date`, `--text`). This makes
+`dry-run` the cheapest way to answer "did my filter select what I
+think it did?" — no provider call, no cost.
 
 ## Output
 
@@ -30,6 +34,7 @@ Files (input): 12
   built-in ignore filtered:        3
   .commitbriefignore net filtered: 1
   --file/--dir path filter:        2
+  --exclude-file/--exclude-dir:    0
 Files (review): 6
 Added lines:   142
 Deleted lines: 38
@@ -49,11 +54,14 @@ Cache key:           ab12cd34ef56...<64 hex>
 
 | Field | Meaning |
 |-------|---------|
-| `Origin` | `staged` / `unstaged` / `diff` — which diff source produced the input. |
-| `Files (input)` | Files in the raw diff before any filter. |
+| `Origin` | `staged` / `unstaged` / `diff` / `filtered` — which diff source produced the input. `filtered` means a commit filter assembled it from per-commit patches. |
+| `Commits (walked)` | Commit-filtered runs only: how many commits the history walk inspected. A `(walk limit reached…)` note means older history was never looked at. |
+| `Commits (matched)` | Commit-filtered runs only: how many of them matched. A `(truncated at --max-commits N)` note means the review covers only the most recent matches. |
+| `Files (input)` | Files in the raw diff before any filter. On a commit-filtered run one path can be counted several times — once per commit that touched it. |
 | `built-in ignore filtered` | Files dropped by the built-in pattern set (lock files, vendor, etc.). |
 | `.commitbriefignore net filtered` | Files dropped by repo-local `.commitbriefignore`, net of any `!` re-includes. |
-| `--file/--dir path filter` | Files dropped by the global `--file` / `--dir` flags. |
+| `--file/--dir path filter` | Files dropped by the global `--file` / `--dir` allowlist. |
+| `--exclude-file/--exclude-dir` | Files dropped by the denylist, which runs after the allowlist. |
 | `Files (review)` | What actually goes into the prompt. |
 | `Added lines` / `Deleted lines` | Per-line counts on the surviving files. |
 | `Provider` / `Model` / `Lang` | Resolved active provider, model, and AI output language. `Lang` includes the resolution source (default / global config / repo config / cli flag). |
@@ -94,6 +102,12 @@ commitbrief dry-run --unstaged --provider=gemini --model=gemini-2.5-pro
 
 # Verify a path filter drops the noise you expect.
 commitbrief dry-run --staged --dir cmd/
+
+# Which commits would "Alice, last month" actually select?
+commitbrief dry-run --author alice --start-date 2026-06-01 --end-date 2026-06-30
+
+# Same, minus the test files — check the counts before paying for a review.
+commitbrief dry-run --text payment --exclude-file '*_test.go'
 
 # Use --json on dry-run? Not applicable — dry-run output is a fixed
 # table for human review; for machine pipelines use `commitbrief

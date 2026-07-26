@@ -32,14 +32,39 @@ collapsed into `diff` in v0.9.0.
 |------|-------|-----------|-------|
 | `--file <path>` | `-f` | yes | Review only these files. Combines with the scope flag. |
 | `--dir <path>` | `-d` | yes | Review only files under these directories. |
+| `--exclude-file <path>` | — | yes | Skip these files. Same matching rules as `--file`, applied after it. |
+| `--exclude-dir <path>` | — | yes | Skip files under these directories. |
 
 ```sh
 commitbrief --staged -f src/main.go -f src/util.go
 commitbrief --unstaged -d database/seeder -d app/Models
+commitbrief --staged -d internal --exclude-dir internal/cli
 ```
 
 Path filters apply *after* the diff is parsed and *after* the
-ignore layers; see [Filtering](Filtering) for the full pipeline.
+ignore layers, and the denylist runs last so an exclusion wins;
+see [Filtering](Filtering) for the full pipeline.
+
+## Commit filters
+
+`--author`, `--committer`, `--start-date`, `--end-date` and `--text`
+review a **set of commits** instead of the index or working tree. They
+are mutually exclusive with `--staged` / `--unstaged` — those scopes
+have no commits yet — and passing both is an error.
+
+```sh
+commitbrief --author alice                          # Alice's commits on HEAD's history
+commitbrief --author alice --author bob             # either person
+commitbrief --start-date 2026-03-01 --end-date 2026-03-31
+commitbrief --text payment                          # message OR branch name
+commitbrief --author alice --dir internal --max-commits 20
+```
+
+Different kinds are AND'd, multiple values of one kind are OR'd. The
+reviewed diff is the concatenation of the matching commits' patches, so
+a file changed in several of them appears several times. Use
+[`dry-run`](Dry-run-command) to see the counts before paying for a
+review. Full semantics: [Filtering](Filtering#commit-filters).
 
 ## Pipeline (what happens, in order)
 
@@ -48,9 +73,13 @@ ignore layers; see [Filtering](Filtering) for the full pipeline.
 2. **Load rules** — read `COMMITBRIEF.md` (or fall back to the
    embedded default) and `OUTPUT.md` (template).
 3. **Fetch diff** — staged/unstaged from the git layer (go-git or
-   `git` CLI per ADR-0002).
+   `git` CLI per ADR-0002), **or** — when a commit filter is set — the
+   concatenated patches of the matching commits (ADR-0035). The filter
+   is validated first, so a malformed date or a scope conflict fails
+   before anything else runs.
 4. **Filter** — built-in ignore patterns → `.commitbriefignore` →
-   `--file`/`--dir` path filters.
+   `--file`/`--dir` allowlist → `--exclude-file`/`--exclude-dir`
+   denylist.
 5. **Pre-send guards:**
    - `.commitbrief/` guard (ADR-0007): if the diff touches files
      under `.commitbrief/`, prompt for confirmation in a TTY; abort
@@ -407,6 +436,9 @@ commitbrief --staged --fail-on=high
 
 # Restrict to a single subdirectory.
 commitbrief --staged --dir cmd/server
+
+# Everything one teammate shipped this month, tests excluded.
+commitbrief --author alice --start-date 2026-07-01 --exclude-file '*_test.go'
 
 # Override the configured provider for this one invocation.
 commitbrief --provider gemini --model gemini-2.5-flash

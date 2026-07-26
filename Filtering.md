@@ -2,15 +2,20 @@
 
 # Filtering
 
-CommitBrief applies three filter layers, in order, to decide which
-files reach the LLM:
+Filtering happens on two independent axes:
 
-1. **Built-in ignore patterns** — hardcoded into the binary.
-2. **`.commitbriefignore`** — repo-local gitignore-syntax overlay.
-3. **`--file` / `--dir`** path filters from the command line.
+- **Which commits** are reviewed — `--author`, `--committer`,
+  `--start-date`, `--end-date`, `--text`. See
+  [Commit filters](#commit-filters) below.
+- **Which files** within them — four layers, in order:
+  1. **Built-in ignore patterns** — hardcoded into the binary.
+  2. **`.commitbriefignore`** — repo-local gitignore-syntax overlay.
+  3. **`--file` / `--dir`** path allowlist from the command line.
+  4. **`--exclude-file` / `--exclude-dir`** path denylist.
 
 Later layers can override earlier ones (negate patterns in
-`.commitbriefignore`, narrow the path scope on the CLI).
+`.commitbriefignore`, narrow the path scope on the CLI), and the
+denylist is applied last, so an exclusion always wins.
 
 ## 1. Built-in patterns
 
@@ -174,18 +179,147 @@ Behavior:
   error: the run stops before contacting any provider rather than
   silently filtering out everything.
 
+## 4. `--exclude-file` / `--exclude-dir` path denylists
+
+The inverse of `--file` / `--dir`, with **identical** matching rules —
+same literal-vs-glob bucketing, same gitignore semantics, same
+pre-rename path check, same "repeat the flag, don't comma-join" rule,
+same hard error on an invalid glob. Internally they are one matcher
+with the keep/drop verdict inverted, so the two can never drift apart.
+
+They are applied **after** the allowlist, so an exclusion wins:
+
+```sh
+# Everything under internal/, except internal/cli.
+commitbrief --staged --dir internal --exclude-dir internal/cli
+
+# The whole staged diff, minus tests.
+commitbrief --staged --exclude-file '*_test.go'
+
+# Repeatable and combinable with everything else.
+commitbrief diff main...feature --dir src --exclude-dir src/generated --exclude-file '*.pb.go'
+```
+
+Use these instead of `.commitbriefignore` when the exclusion is a
+one-off for this run. `.commitbriefignore` is for rules the whole team
+should share on every run.
+
+## Commit filters
+
+`--author`, `--committer`, `--start-date`, `--end-date` and `--text`
+select a **set of commits** rather than a diff. Setting any of them
+switches the scope from "the index" to a history walk, so they cannot
+be combined with `--staged` / `--unstaged` — neither has commits yet.
+
+```sh
+# Everything Alice has committed on this branch's history.
+commitbrief --author alice
+
+# Either person, since June.
+commitbrief --author alice --author bob --start-date 2026-06-01
+
+# A closed window, both ends inclusive.
+commitbrief --start-date 2026-03-01 --end-date 2026-03-31
+
+# Message or branch name.
+commitbrief --text payment
+
+# Bound the walk to a range instead of all of HEAD's history.
+commitbrief diff main..develop --author alice
+
+# Compose freely with the path filters.
+commitbrief --author alice --start-date 2026-06-01 \
+  --dir internal --exclude-file '*_test.go'
+```
+
+| Flag | Matches |
+|---|---|
+| `--author` | author **name or email**, case-insensitive substring. Repeatable |
+| `--committer` | committer name or email. Repeatable |
+| `--start-date YYYY-MM-DD` | author date on or after this day, inclusive |
+| `--end-date YYYY-MM-DD` | author date on or before this day, **inclusive** |
+| `--text` | the commit message, **plus** branch names (see below) |
+| `--max-commits N` | cap the selection; default 200 |
+| `--merges` | keep merge commits, which are excluded by default |
+
+### Combination rules
+
+**AND across kinds, OR within one kind.**
+`--author alice --author bob --start-date 2026-06-01` means "(Alice or
+Bob) **and** since June".
+
+`--merges` and `--max-commits` only shape a commit-filtered review;
+they never start one. Using either alone is an error rather than a
+silent no-op.
+
+### Date handling
+
+The format is strictly `YYYY-MM-DD` — not git's "approxidate", which
+would happily accept `next tuesday` and quietly resolve a typo. A
+malformed value, or a `--start-date` later than the `--end-date`, is an
+error before any provider call.
+
+`--end-date` **includes** the day you name. Plain
+`git log --until=2026-03-31` stops at that day's midnight and drops it;
+CommitBrief expands the bound to `23:59:59` local time so the date
+means what it reads like.
+
+### Branch-name matching
+
+When `--text` is set, CommitBrief also looks for branches (local and
+remote-tracking) whose **name** contains the text, and pulls in the
+commits that exist on such a branch and on no other. So
+`--text payments` finds the work on `payments/stripe` even though none
+of those commit messages mention payments.
+
+This is **best-effort by the nature of git**: a squash- or
+rebase-merged branch no longer owns its commits, so nothing will be
+found for it. The identity and date filters still apply to whatever
+the branch contributes.
+
+### What the reviewed diff looks like
+
+The selected commits need not be contiguous, so the diff is the
+**concatenation of each commit's patch** — not a single cumulative
+`A..B` diff, which would drag in the work of every commit in between
+and make the filter a lie.
+
+Two consequences worth knowing:
+
+- A file changed in three matching commits appears **three times**, once
+  per commit. Line numbers in each entry refer to that commit's
+  snapshot.
+- The model sees how the change evolved, not just where it landed. For
+  "review Alice's work this sprint" that is usually what you want.
+
+### Where they apply
+
+| Command | Commit filters |
+|---|---|
+| default review, [`diff`](Diff-command), [`summary`](Summary-command), [`dry-run`](Dry-run-command) | yes |
+| [`mcp`](MCP-server), [`guard`](Guard-command) | yes, via tool arguments / inherited flags |
+| [`commit`](Commit-command) | **rejected** — it describes the staged index, which has no commits |
+| [`remote pr`](Remote-pr-command) | **rejected** — its diff comes from `gh pr diff`, not local git |
+
 ## Inspection
 
-Use `commitbrief dry-run` to see exactly how many files each layer
-removes:
+Use `commitbrief dry-run` to see exactly how many commits matched and
+how many files each layer removes:
 
 ```
+Commits (walked):  184
+Commits (matched): 12
 Files (input): 12
   built-in ignore filtered:        3
   .commitbriefignore net filtered: 1
   --file/--dir path filter:        2
+  --exclude-file/--exclude-dir:    0
 Files (review): 6
 ```
+
+The two `Commits` lines appear only for a commit-filtered run. If the
+selection hit `--max-commits`, or the history walk hit its own limit,
+that is reported too — never silently.
 
 See [Dry-run command](Dry-run-command) for the full report.
 
@@ -206,6 +340,6 @@ See [Secret scanner](Secret-scanner) and
 ## See also
 
 - [Dry-run command](Dry-run-command) — preview per-layer filter counts.
-- [Global flags](Global-flags) — `--file` / `--dir` flag reference.
+- [Global flags](Global-flags) — full flag reference for every filter.
 - [COMMITBRIEF.md](COMMITBRIEF-md) — semantic, LLM-side rules.
 - [Review command](Review-command) — scopes that filters narrow.

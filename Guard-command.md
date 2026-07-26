@@ -58,7 +58,22 @@ commitbrief guard --diff main...HEAD
 ```
 
 Provider/model/flaky knobs come from the persistent flags
-(`--provider`, `--model`, `--no-flaky`).
+(`--provider`, `--model`, `--no-flaky`), as do the path filters
+(`--file` / `--dir` / `--exclude-file` / `--exclude-dir`) and the commit
+filters (`--author` / `--committer` / `--start-date` / `--end-date` /
+`--text`) — `guard` forwards them into the shared review seam, which
+otherwise resets the global flag state.
+
+```sh
+# Gate only the backend package.
+commitbrief guard --diff main...HEAD --dir internal/api
+
+# Gate this sprint's work by one author.
+commitbrief guard --author alice --start-date 2026-07-01
+```
+
+A commit filter replaces the scope, so combining it with `--unstaged`
+is an error — same rule, same message, as on a review.
 
 **Consume-mode** (`--from-json`) evaluates a review you already produced —
 **no provider call**. Ideal for gating an agent's self-review (the MCP `review`
