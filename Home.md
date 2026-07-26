@@ -40,6 +40,7 @@ provider of your choice.
 | Let an AI agent review before it submits | `commitbrief mcp` | [MCP server](MCP-server) |
 | Gate a change against a policy budget | `commitbrief guard` | [Guard](Guard-command) |
 | Diagnose a broken setup | `commitbrief doctor` | [doctor](Doctor-command) |
+| Update to the latest version | `commitbrief upgrade` | [upgrade](Upgrade-command) |
 
 ## Getting started
 
@@ -79,6 +80,7 @@ provider of your choice.
 **Maintenance**
 - [`compress`](Compress-command) — shrink `COMMITBRIEF.md` via the provider.
 - [`cache`](Cache-command) — inspect and prune the review cache.
+- [`upgrade`](Upgrade-command) — check GitHub Releases and install a newer CommitBrief, the right way for however you installed it.
 
 ## Configuration
 
