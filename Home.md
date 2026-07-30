@@ -39,6 +39,8 @@ provider of your choice.
 | Install a git hook | `commitbrief install-hook` | [install-hook](Install-hook-command) |
 | Let an AI agent review before it submits | `commitbrief mcp` | [MCP server](MCP-server) |
 | Gate a change against a policy budget | `commitbrief guard` | [Guard](Guard-command) |
+| Find committed credentials | `commitbrief leaks` | [leaks](Leaks-command) |
+| See which commits a filter selects | `commitbrief map` | [map](Map-command) |
 | Diagnose a broken setup | `commitbrief doctor` | [doctor](Doctor-command) |
 | Update to the latest version | `commitbrief upgrade` | [upgrade](Upgrade-command) |
 
@@ -75,6 +77,8 @@ provider of your choice.
 
 **Inspect (no tokens spent)**
 - [`dry-run`](Dry-run-command) — show the resolved pipeline and cost estimate.
+- [`leaks`](Leaks-command) — audit the working tree and git history for committed credentials; exits 1 on a hit, so it gates CI.
+- [`map`](Map-command) — draw the commit graph, highlighting exactly which commits a filter selected; `--branches` for topology.
 - [`list`](List-command) — full command / flag reference plus active config.
 
 **Maintenance**

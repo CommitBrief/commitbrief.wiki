@@ -152,6 +152,18 @@ Rule-id-scoped allow/deny lists are **not** supported: findings carry no stable
 rule identifier (they are free-form model output), so a name-based list would be
 unreliable. That awaits a finding rule-id field.
 
+## Gating on a credential audit
+
+`guard --from-json` consumes any schema-v1 document, including the one
+[`commitbrief leaks`](Leaks-command) emits — so the same policy budget can gate
+committed credentials with no extra plumbing:
+
+```sh
+commitbrief leaks --json --fail-on none | commitbrief guard --from-json -
+```
+
+The scan carries `meta.provider: "builtin"` and `cost_usd: 0`; there was no model call.
+
 ## See also
 
 - [Review (default command)](Review-command) — the pipeline `guard` runs in run-mode, including [signal control](Review-command#signal-control).

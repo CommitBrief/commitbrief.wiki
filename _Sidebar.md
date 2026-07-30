@@ -30,6 +30,8 @@
 
 **Commands · inspect**
 - [`dry-run`](Dry-run-command)
+- [`leaks` credential audit](Leaks-command)
+- [`map` commit graph](Map-command)
 - [`list`](List-command)
 
 **Commands · maintenance**

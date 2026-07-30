@@ -337,8 +337,20 @@ the sense above:
 See [Secret scanner](Secret-scanner) and
 [Review command](Review-command) §"Pre-send guards" for details.
 
+## Seeing what a filter selected
+
+`dry-run` gives you counts. [`commitbrief map`](Map-command) gives you the picture:
+matching commits highlighted, everything else dimmed as context, so you can check a
+filter before paying for a review.
+
+```sh
+commitbrief map --author alice --start-date 2026-06-01
+```
+
 ## See also
 
+- [Map command](Map-command) — visualise which commits a filter selects.
+- [Leaks command](Leaks-command) — the filters also narrow a credential audit.
 - [Dry-run command](Dry-run-command) — preview per-layer filter counts.
 - [Global flags](Global-flags) — full flag reference for every filter.
 - [COMMITBRIEF.md](COMMITBRIEF-md) — semantic, LLM-side rules.

@@ -134,8 +134,30 @@ and the prompt is just noise.
 - It does NOT scan removed-line history. A pre-existing checked-in
   key remains until you rotate it (which you should).
 
+
+## Beyond the diff: `commitbrief leaks`
+
+Everything above describes the **pre-send gate** — it sees the added lines of the one
+diff about to be reviewed, and its job is to stop that send. It cannot tell you
+whether a credential is sitting in your working tree right now, or whether one was
+committed and later removed.
+
+[`commitbrief leaks`](Leaks-command) runs the same pattern set — built-ins plus your
+`guard.secret_patterns`, identical merge rules — over both: every tracked file, and
+the added lines of historical commits, each hit attributed to its commit, author and
+date.
+
+```sh
+commitbrief leaks                 # tracked files + the last 200 commits
+commitbrief leaks --patterns      # the effective pattern set
+```
+
+The redaction rule is the same and matters more there, because `leaks` reads whole
+files: a finding carries a file, a line and the pattern names, never the matched text.
+
 ## See also
 
+- [Leaks command](Leaks-command) — the standalone audit over tree and history.
 - [Review command](Review-command) — where the scanner fires in
   the pipeline.
 - [Configuration files](Configuration-files) — `guard.secret_scan`
