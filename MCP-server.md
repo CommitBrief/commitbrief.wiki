@@ -163,6 +163,10 @@ the full rationale.
   silently approved for an agent.
 - **Config is re-read per call**, so editing `~/.commitbrief/config.yml` between
   calls takes effect without restarting the server.
+- **`--timeout` is a per-tool-call budget here**, not a lifetime for the server —
+  a long-lived stdio server must never carry a deadline. Both
+  `commitbrief mcp --timeout 10m` and `review.timeout: "10m"` bound each `review`
+  call individually. See [Global flags](Global-flags#timeout).
 
 ## See also
 

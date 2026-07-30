@@ -36,6 +36,18 @@ fanned out concurrently with a 5-second timeout each. A failing
 ping is `StatusWarn` (not Fail) — one broken provider out of three
 is recoverable.
 
+That 5 seconds is deliberately impatient — doctor should not leave you
+staring at a blank terminal. On a high-latency network it warns about a
+link that is merely slow, which is the wrong diagnosis; pass
+[`--timeout`](Global-flags#timeout) to widen the budget:
+
+```sh
+commitbrief --timeout 30s doctor
+```
+
+The flag replaces the per-ping 5 seconds and bounds the whole `doctor`
+run. Without it the built-in stays.
+
 ## Output
 
 ```

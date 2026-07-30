@@ -88,6 +88,7 @@ review:
   sandbox_command: []                         # the rerun executor (ADR-0033): argv list (NOT a shell string), e.g. ["go", "test", "-run", "^{{.Test}}$", "./..."]; requires sandbox_rerun > 0 too (double opt-in, either alone is a no-op); hand-edit only, `config set` rejects this key; never runs on `mcp`/`guard`; test-name resolution is Go-only
   architecture: true                         # architecture-aware review (ADR-0030): read architecture.json into the prompt; --no-architecture overrides per-run
   architecture_file: ""                      # override the architecture.json discovery path (relative to repo root, or absolute); empty = auto-discover
+  timeout: ""                                # bound the whole run AND raise the provider's own cap: "10m", "90s", or "600" (seconds); empty/"0" = keep the built-ins; --timeout overrides per-run
 ```
 
 > [!NOTE]
@@ -126,6 +127,7 @@ review:
 | `review.sandbox_command` | list of strings | `[]` | The sandbox-rerun executor (ADR-0033): a **list of argv elements, not a shell string**, each a Go `text/template` over `{{.File}}`/`{{.Line}}`/`{{.Test}}`, run with no shell via `exec.CommandContext`. Requires `review.sandbox_rerun` > 0 too. **Hand-edit only** — `config set review.sandbox_command` is rejected, same treatment as `guard.secret_patterns`. Runs against the working tree, not the staged snapshot. Never runs on `commitbrief mcp` or `commitbrief guard`. Test-name resolution is **Go-only** — non-Go files skip the rerun (stderr warning) and keep their bare static finding. See [Review](Review-command#sandbox-rerun-confirmation-opt-in). |
 | `review.architecture` | bool | `true` | Architecture-aware review (ADR-0030): when an `architecture.json` (archlint's config) is present, inject a summary of its layers + import-boundary rules into the prompt so the LLM can flag boundary-crossing imports. One-way read; missing/malformed file = no-op. `false` disables it; `--no-architecture` overrides per-run. See [Architecture-aware review](Review-command#architecture-aware-review). |
 | `review.architecture_file` | string | `""` | Override the `architecture.json` discovery path (relative to the repo root, or absolute). Empty = auto-discover `architecture.json` at the repo root. A configured-but-missing path is an error. |
+| `review.timeout` | string | `""` | Bound the **whole command run** and raise the provider's own ceiling (CLI-tool providers 5m, ollama 5m, Anthropic SDK 10m) — a context deadline alone can only shorten a run. A Go duration (`"10m"`, `"90s"`, `"1h30m"`) or a bare whole number of seconds (`"600"`). Empty or `"0"` keeps every built-in. `--timeout` overrides per-run, and `--timeout 0` cancels this key for one run. Validated on write, so `config set review.timeout ten-minutes` is rejected rather than breaking every later run. See [Global flags](Global-flags#timeout). |
 
 ## Editing the files
 

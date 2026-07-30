@@ -36,6 +36,19 @@ export OLLAMA_HOST=http://localhost:11434
   `commitbrief`. The default `http://localhost:11434` works for a
   local Ollama install.
 
+## Request timeout
+
+Each request is capped at **5 minutes** by the HTTP client — a hard
+whole-request ceiling, not a connect timeout. A large model on modest
+hardware, or a big diff, can outlast it. Raise it with
+[`--timeout`](Global-flags#timeout), which replaces the cap rather than
+just bounding the run:
+
+```sh
+commitbrief --staged --timeout 30m         # one run
+commitbrief config set review.timeout 30m  # every run
+```
+
 ## Model discovery
 
 The setup wizard queries `<base_url>/api/tags` to list models you

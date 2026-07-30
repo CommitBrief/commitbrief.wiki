@@ -89,7 +89,16 @@ Both providers wrap a single `Spec` from the `clireview` package:
 | Prompt transport | stdin (`-p -`) — UC-24 since v0.9.2 | argv (`-p <prompt>`) | argv (`exec <prompt>`) |
 | Response format | `--output-format text` | (default plain text) | `exec --sandbox read-only --skip-git-repo-check` (headless, read-only) |
 | Version probe | `claude --version` | `gemini --version` | `codex --version` |
-| Per-call timeout | 5 minutes | 5 minutes | 5 minutes |
+| Per-call timeout | 5 minutes (default) | 5 minutes (default) | 5 minutes (default) |
+
+The 5-minute cap kills the subprocess, so a host CLI still working
+through a large diff is the usual way a review dies. Raise it with
+[`--timeout`](Global-flags#timeout) — the value replaces the cap rather
+than merely bounding the run, which is the only way to buy more time:
+
+```sh
+commitbrief --staged --cli claude --timeout 20m
+```
 
 > **codex-cli note:** Codex is an *agentic* CLI, so it is driven via its
 > non-interactive `codex exec` subcommand with a `--sandbox read-only`

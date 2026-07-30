@@ -87,6 +87,44 @@ commits' patches. Full detail in [Filtering](Filtering#commit-filters).
 | `--show-prompt` | bool | false | Print the exact system + user prompt that would be sent to the model, then exit. **No provider call, no cache lookup, no cost.** Reflects every prompt-shaping flag (scope, `--with-context`, `--cli` / `--provider`, `--lang`) and honours `--output`. A transparency inspector for "what exactly leaves my machine?" — fuller than `dry-run`, which shows only metadata. |
 | `--yes` (`-y`) | bool | false | Auto-confirm prompts (pre-send `.commitbrief/` guard, init overwrite, cache clear). Since v0.9.1, `--yes` does **not** bypass the secret scanner or cost preflight — use the dedicated flags above. |
 
+## Timeout
+
+| Flag | Type | Default | Notes |
+|------|------|---------|-------|
+| `--timeout <duration>` | string | `""` (off) | Bound the **whole command run** and raise the provider's own ceiling. Accepts a Go duration (`90s`, `10m`, `1h30m`) or a bare whole number of seconds (`600`). Resolution: `--timeout` → `review.timeout` → built-in; `--timeout 0` restores the built-ins for one run. Invalid or negative values error before any work begins. See below. |
+
+Each provider enforces a hard cap of its own: the CLI-tool providers
+(`claude-cli` / `gemini-cli` / `codex-cli`) kill their subprocess after
+**5 minutes**, ollama's HTTP client after **5**, and the Anthropic SDK
+refuses a non-streaming request that could run past **10**. A context
+deadline can only cut a run short, so `--timeout` is handed down to the
+provider as well — it is the only way to ask for *more* time.
+
+What it covers:
+
+- **The whole run**, not just the provider round-trip: diff acquisition,
+  prompt build, the call, render — and the seconds you spend thinking at
+  a confirmation prompt (cost preflight, secret guard). A short
+  `--timeout` on an interactive run can therefore expire while waiting
+  on you; that is intended.
+- Every command that can spend real time, including
+  [`doctor`](Doctor-command) — whose provider probes otherwise fast-fail
+  at 5 seconds, reporting a slow link as unreachable — and
+  [`providers test`](Providers-command).
+- On [`commitbrief mcp`](MCP-server) it is a **per-tool-call** budget.
+  The stdio server itself is long-lived and never carries a deadline.
+
+Expiry is a normal failure: exit code 1, with a message naming the
+duration and pointing back at the flag, so a self-inflicted deadline is
+never mistaken for a provider outage.
+
+```sh
+commitbrief --staged --cli claude --timeout 20m   # let the host CLI think
+commitbrief --staged --timeout 600                # bare integer = seconds
+commitbrief config set review.timeout 15m         # make it the default
+commitbrief --staged --timeout 0                  # ignore that default once
+```
+
 ## CI gating
 
 | Flag | Type | Default | Notes |

@@ -73,6 +73,13 @@ of `config.provider` is not changed.
 the CLI-tool-backed providers, which probe their respective
 endpoints / binaries.
 
+The ping inherits [`--timeout`](Global-flags#timeout), which bounds the
+probe and raises the provider's own cap:
+
+```sh
+commitbrief --timeout 45s providers test ollama
+```
+
 ## Provider names
 
 The built-in registry includes:
