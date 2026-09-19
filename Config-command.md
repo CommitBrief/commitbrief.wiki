@@ -79,8 +79,12 @@ validation error and does not modify the file.
 > `cache.max_size_mb` returned as a real key in **v1.3.0** (size-bounded
 > eviction; `0` = unlimited). It had been removed in v0.9.1 as dead
 > config; the v1.3.0 key is read on the Put path. Unknown keys still
-> error, e.g. `unknown field "bogus" in cache (allowed: enabled,
-> ttl_days, max_size_mb)`.
+> error, e.g. `config: unknown field "bogus" in cache (allowed: enabled,
+> ttl_days, max_size_mb)`. This is a **separate, fixed check on the key
+> you're setting** — it always rejects an unrecognized key/field
+> regardless of `--ignore-unknown-config`, which only affects *reading*
+> the target file's existing content (a different check, with a
+> different error shape — see [Configuration files](Configuration-files#unknown-keys)).
 
 | Flag | Notes |
 |------|-------|
@@ -88,7 +92,14 @@ validation error and does not modify the file.
 
 `set` operates on the on-disk file directly so merged-in state from
 one scope does not promote to another. First-time writes start from
-a `config.Default()` skeleton.
+a `config.Default()` skeleton; on an existing file, `set` patches only
+the one key it was asked to change — comments, key order, YAML
+anchors/aliases, and any key the schema doesn't recognize all survive
+untouched. Before this, a write decoded the whole file into the typed
+config and re-marshalled it, which silently reset every field the
+file didn't mention to its zero value (`guard.secret_scan: false`
+among them) — see the CHANGELOG if you ran `config set` or `providers
+use` against a partial config file on an older version.
 
 ## Examples
 

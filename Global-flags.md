@@ -160,11 +160,18 @@ marker is read from the **added** diff lines, so it lives in committed source an
 a reviewer sees it. See [Review](Review-command#signal-control).
 | `--suggest-commit` | — | bool | false | After the review, make a second free-form call and print a single Conventional Commit message for the staged diff to stdout. **Read-only** — suggests, never writes git. Requires the staged scope (`--staged` or the default run); rejected with `--unstaged`, the `diff` subcommand, and `--json` / `--markdown` / `--output`. Works with any provider. See [Review](Review-command#suggest-a-commit-message). |
 
+## Configuration
+
+| Flag | Type | Default | Notes |
+|------|------|---------|-------|
+| `--ignore-unknown-config` | bool | false | A key in `config.yml` with no matching schema field is normally a hard load error (naming the file, the key, and a "did you mean" suggestion when one is close). This flag downgrades that to a warning for one run and lets the load proceed — the key still has no effect, and every ignored key is still named on stderr, even under `--quiet`. See [Configuration files](Configuration-files) and [`config set`](Config-command). |
+
 ## Hidden flags
 
 | Flag | Type | Default | Notes |
 |------|------|---------|-------|
 | `--gen-man <dir>` | string | (none) | Generate man pages into `<dir>` and exit. Used by `make manpage`; hidden from `--help`. |
+| `--gen-surface <file>` | string | (none) | Emit the code-derived CLI surface inventory (providers, commands, flags, config keys, MCP tool args, env vars) as JSON to `<file>` and exit. Used by `make docs-gen`/`make docs-check` to keep this documentation in sync with the binary; not meant for end-user use. |
 
 ## Mutually exclusive groups
 

@@ -129,6 +129,41 @@ review:
 | `review.architecture_file` | string | `""` | Override the `architecture.json` discovery path (relative to the repo root, or absolute). Empty = auto-discover `architecture.json` at the repo root. A configured-but-missing path is an error. |
 | `review.timeout` | string | `""` | Bound the **whole command run** and raise the provider's own ceiling (CLI-tool providers 5m, ollama 5m, Anthropic SDK 10m) — a context deadline alone can only shorten a run. A Go duration (`"10m"`, `"90s"`, `"1h30m"`) or a bare whole number of seconds (`"600"`). Empty or `"0"` keeps every built-in. `--timeout` overrides per-run, and `--timeout 0` cancels this key for one run. Validated on write, so `config set review.timeout ten-minutes` is rejected rather than breaking every later run. See [Global flags](Global-flags#timeout). |
 
+## Unknown keys
+
+A key in `config.yml` with no matching field above is a **hard load error** by default —
+loading fails before a review, `doctor`, or any other command runs:
+
+```
+config: ~/.commitbrief/config.yml: unknown key "guard.regexp" (allowed: name, regex); did you mean "regex"?
+```
+
+The message names the file, the exact dotted path, the allowed siblings at that level,
+and — when one is close enough to be a plausible typo — a "did you mean" suggestion.
+
+- **`x-` exemption, top level only.** A root key that exists purely to hold a YAML anchor
+  for `<<:` merging is exempt when prefixed `x-` (the docker-compose/OpenAPI convention):
+
+  ```yaml
+  x-defaults: &defaults { ttl_days: 3 }
+  cache: { <<: *defaults, enabled: true }
+  ```
+
+  The same prefix **inside** a known section (e.g. `guard.x-foo`) is still rejected — it's
+  far more likely a typo there than a real anchor holder.
+- **`providers.<name>` and `providers.<name>.pricing.<model>` are free-form** — any name
+  is accepted at those two levels (`providers.notaprovider: {...}` loads cleanly); only
+  the fields nested *inside* them (`api_key`, `model`, `base_url`, `pricing`,
+  `input_per_1m`, …) are validated.
+- **`--ignore-unknown-config`** (global flag) downgrades this from a hard error to a
+  warning for one run — the key still has no effect, and every ignored key is still
+  named on stderr, even under `--quiet`. See [Global flags](Global-flags#configuration).
+- **Scope: this only covers *reading* a config file.** `commitbrief config set <key>
+  <value>` runs a completely separate check on the **key you're setting** (a fixed,
+  per-section argument validator, not the reflection-based one above) that
+  `--ignore-unknown-config` does **not** affect — see [`config
+  set`](Config-command#config-set-key-value) for that error shape.
+
 ## Editing the files
 
 Three options:
