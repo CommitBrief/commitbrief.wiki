@@ -1,3 +1,10 @@
+> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
+> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
+> **[Policy gate — guard](https://commitbrief.com/docs/1.x/policy-gate/)**. The content below is kept for reference and may not match the
+> current release.
+
+---
+
 # `guard` — declarative policy gate
 
 `commitbrief guard` evaluates a review's **actionable findings** against a

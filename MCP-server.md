@@ -1,3 +1,10 @@
+> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
+> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
+> **[MCP server — agent review gate](https://commitbrief.com/docs/1.x/mcp-server/)**. The content below is kept for reference and may not match the
+> current release.
+
+---
+
 # MCP server (`commitbrief mcp`)
 
 `commitbrief mcp` runs a **[Model Context Protocol](https://modelcontextprotocol.io)**

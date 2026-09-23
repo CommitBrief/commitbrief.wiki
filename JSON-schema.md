@@ -1,3 +1,10 @@
+> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
+> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
+> **[Output formats](https://commitbrief.com/docs/1.x/output-formats/)**. The content below is kept for reference and may not match the
+> current release.
+
+---
+
 [Home](Home) / [Output](Home#output) / JSON schema v1
 
 # JSON schema v1

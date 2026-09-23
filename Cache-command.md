@@ -1,3 +1,10 @@
+> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
+> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
+> **[Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)**. The content below is kept for reference and may not match the
+> current release.
+
+---
+
 [Home](Home) / [Commands](Home#commands) / cache
 
 # `commitbrief cache`

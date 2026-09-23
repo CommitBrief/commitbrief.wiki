@@ -1,3 +1,10 @@
+> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
+> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
+> **[CommitBrief documentation](https://commitbrief.com/docs/)**. The content below is kept for reference and may not match the
+> current release.
+
+---
+
 # CommitBrief Wiki
 
 [![Latest release](https://img.shields.io/github/v/release/CommitBrief/commitbrief?include_prereleases&sort=semver&label=release&color=2ea043)](https://github.com/CommitBrief/commitbrief/releases) [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](https://github.com/CommitBrief/commitbrief) [![Go](https://img.shields.io/github/go-mod/go-version/CommitBrief/commitbrief?label=go&color=00ADD8)](https://github.com/CommitBrief/commitbrief) [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-informational)](https://github.com/CommitBrief/commitbrief/releases)

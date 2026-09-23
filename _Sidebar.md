@@ -1,3 +1,5 @@
+**Archived — documentation has moved to [commitbrief.com/docs](https://commitbrief.com/docs/).**
+
 ### [CommitBrief Wiki](Home)
 
 **Getting started**

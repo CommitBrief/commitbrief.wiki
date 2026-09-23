@@ -1,3 +1,10 @@
+> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
+> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
+> **[Run your first review](https://commitbrief.com/docs/1.x/first-review/)**. The content below is kept for reference and may not match the
+> current release.
+
+---
+
 [Home](Home) / [Getting started](Home#getting-started) / Quick start
 
 # Quick start
