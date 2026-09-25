@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Review scopes](https://commitbrief.com/docs/1.x/review-scopes/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / dry-run
 
 # `commitbrief dry-run`
@@ -46,7 +39,7 @@ Files (review): 6
 Added lines:   142
 Deleted lines: 38
 Provider:      anthropic
-Model:         claude-opus-4-7
+Model:         claude-opus-5-5
 Lang:          en (source: default)
 Rules source:  file (/repo/COMMITBRIEF.md)
 Output source: default
@@ -105,7 +98,7 @@ and exits.
 commitbrief dry-run
 
 # Dry-run with all output destinations resolved.
-commitbrief dry-run --unstaged --provider=gemini --model=gemini-2.5-pro
+commitbrief dry-run --unstaged --provider=gemini --model=gemini-3.1-pro-preview
 
 # Verify a path filter drops the noise you expect.
 commitbrief dry-run --staged --dir cmd/
@@ -127,3 +120,5 @@ commitbrief dry-run --text payment --exclude-file '*_test.go'
 - [Filtering](Filtering) — the ignore/path layers dry-run reports per file.
 - [Cache](Cache) — what the reported cache key identifies.
 - [Review command](Review-command) — the full pipeline dry-run simulates.
+
+See also: [Review scopes](https://commitbrief.com/docs/1.x/review-scopes/)

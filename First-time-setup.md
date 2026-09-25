@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Run your first review](https://commitbrief.com/docs/1.x/first-review/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Getting started](Home#getting-started) / First-time setup
 
 # First-time setup
@@ -23,19 +16,26 @@ commitbrief --staged       # first review (after staging changes)
 
 Run `commitbrief setup`. It prompts for:
 
-- **Provider** — Anthropic, OpenAI, Gemini, or Ollama.
-- **API key** — for Anthropic / OpenAI / Gemini. Ollama needs no
-  key, but asks for a base URL (default `http://localhost:11434`).
-  If the selected provider already has a key in the target config,
-  the prompt lets you **leave it blank to keep the existing key** —
-  so re-running `setup` just to switch provider/model never forces a
-  key re-entry. (To change only the active provider or model without
-  the wizard at all, use `commitbrief providers use <name>` and
+- **Provider** — Anthropic, OpenAI, Google Gemini, DeepSeek, Mistral,
+  Cohere, or Ollama.
+- **API key** — for Anthropic / OpenAI / Gemini / DeepSeek / Mistral /
+  Cohere. Ollama needs no key, but asks for a base URL (default
+  `http://localhost:11434`). If the selected provider already has a
+  key in the target config, the prompt lets you **leave it blank to
+  keep the existing key** — so re-running `setup` just to switch
+  provider/model never forces a key re-entry. (To change only the
+  active provider or model without the wizard at all, use
+  `commitbrief providers use <name>` and
   `commitbrief config set providers.<name>.model <model>`.)
 - **Model** — picked from the provider's static list (see each
-  [Provider page](Providers)). For Ollama, the wizard queries
-  `OLLAMA_HOST/api/tags` to list models you have pulled locally;
-  if discovery fails it falls back to a free-text entry.
+  [Provider page](Providers)), with each model's list price per 1M
+  input/output tokens shown next to it (e.g. `claude-opus-5-5 · $4/1M
+  in · $20/1M out · not measured`) and the provider's default model
+  preselected — pressing Enter accepts it. Quality is reported as
+  "not measured" for every model; none of them carries a quality
+  claim. For Ollama, the wizard queries `<base_url>/api/tags` to
+  list models you have pulled locally; if discovery fails it falls
+  back to a free-text entry.
 - **Connection test** — a fast ping against the chosen provider
   with the credentials you entered. A failure aborts the wizard.
 
@@ -70,7 +70,7 @@ entirely by writing the config directly:
 ```sh
 commitbrief config set provider anthropic
 commitbrief config set providers.anthropic.api_key sk-ant-…
-commitbrief config set providers.anthropic.model claude-opus-4-8
+commitbrief config set providers.anthropic.model claude-opus-5-5
 ```
 
 See [Config command](Config-command) for the dotted-path syntax.
@@ -114,3 +114,5 @@ keys. Detail at [Providers command](Providers-command).
 - [Doctor command](Doctor-command) — pipeline verification checks.
 - [Quick start](Quick-start) — condensed three-step path.
 - [Providers command](Providers-command) — test and switch providers.
+
+See also: [Run your first review](https://commitbrief.com/docs/1.x/first-review/)

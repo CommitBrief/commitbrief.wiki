@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Operations](Home#operations) / Cache behavior
 
 # Cache
@@ -35,7 +28,7 @@ Change any one input and you get a fresh review. In practice:
   → key changes.
 - Editing `COMMITBRIEF.md` → key changes (system prompt differs).
 - Switching providers (`--provider gemini`) → key changes.
-- Switching models (`--model gpt-4o-mini`) → key changes.
+- Switching models (`--model gpt-5.4-mini`) → key changes.
 - Switching locale (`--lang tr`) → key changes.
 - Bumping the cache `schema_version` constant in a future release
   → all entries invalidate.
@@ -53,7 +46,7 @@ JSON document per file:
     "diff_hash": "sha256:abc123...",
     "system_prompt_hash": "sha256:def456...",
     "provider": "anthropic",
-    "model": "claude-opus-4-7",
+    "model": "claude-opus-5-5",
     "lang": "en"
   },
   "result": {
@@ -140,7 +133,7 @@ commitbrief cache prune
 commitbrief cache prune --keep-last 100 --older-than 1d
 
 # Per-provider/model scope.
-commitbrief cache prune --provider anthropic --model claude-opus-4-7
+commitbrief cache prune --provider anthropic --model claude-opus-5-5
 ```
 
 See [Cache command](Cache-command) for the full flag reference.
@@ -168,3 +161,5 @@ user action needed; the next review writes fresh entries.
 - [Cache command](Cache-command) — `clear` / `prune` flag reference.
 - [Configuration files](Configuration-files) — `cache.*` config keys.
 - [Cost preflight](Cost-preflight) — cache hits skip the cost check.
+
+See also: [Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)

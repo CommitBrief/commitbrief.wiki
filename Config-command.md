@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Configuration](https://commitbrief.com/docs/1.x/configuration/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / config
 
 # `commitbrief config`
@@ -32,7 +25,7 @@ provider: anthropic
 providers:
   anthropic:
     api_key: sk-ant-…abcd
-    model: claude-opus-4-8
+    model: claude-opus-5-5
   ...
 ```
 
@@ -64,7 +57,7 @@ positional arguments: the dotted-path key and the new value.
 ```sh
 commitbrief config set provider openai
 commitbrief config set providers.anthropic.api_key sk-ant-xxxx
-commitbrief config set providers.gemini.model gemini-2.5-flash
+commitbrief config set providers.gemini.model gemini-3.8-flash
 commitbrief config set output.lang tr
 commitbrief config set cache.ttl_days 14
 commitbrief config set cache.max_size_mb 50
@@ -131,3 +124,5 @@ commitbrief config set providers.anthropic.model claude-sonnet-4-6
   writes the same keys.
 - [Providers command](Providers-command) — convenience commands for
   the provider/model subset.
+
+See also: [Configuration](https://commitbrief.com/docs/1.x/configuration/)

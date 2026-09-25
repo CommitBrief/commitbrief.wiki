@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / cache
 
 # `commitbrief cache`
@@ -69,7 +62,7 @@ Drop old and excess entries while keeping the rest. Defaults to
 ```
 commitbrief cache prune
 commitbrief cache prune --keep-last=200 --older-than=14d
-commitbrief cache prune --provider=anthropic --model=claude-opus-4-7
+commitbrief cache prune --provider=anthropic --model=claude-opus-5-5
 ```
 
 ### Flags
@@ -111,8 +104,8 @@ Oldest 2026-05-20T08:14:02Z · newest 2026-05-28T19:41:55Z.
 Size limit: unlimited (set cache.max_size_mb to bound).
 
 By provider/model:
-  anthropic    claude-opus-4-7               128  2.2 MB
-  openai       gpt-4o                         14  220.0 KB
+  anthropic    claude-opus-5-5               128  2.2 MB
+  openai       gpt-5.5                        14  220.0 KB
 ```
 
 When `cache.max_size_mb` is set, the size-limit line reflects it (e.g.
@@ -132,7 +125,7 @@ commitbrief cache inspect <key> --show-content
 ```
 Key:       3f9a…
 Provider:  anthropic
-Model:     claude-opus-4-7
+Model:     claude-opus-5-5
 Lang:      en
 Created:   2026-05-26T01:23:45Z
 TTL:       604800s (expires 2026-06-02T01:23:45Z, fresh)
@@ -177,3 +170,5 @@ commitbrief cache clear --yes
 - [Review command](Review-command) — `--no-cache` to bypass per-invocation.
 - [Dry-run command](Dry-run-command) — shows the cache key for a review.
 - [Configuration files](Configuration-files) — where per-repo state lives.
+
+See also: [Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)

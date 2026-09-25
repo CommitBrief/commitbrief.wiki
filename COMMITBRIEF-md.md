@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Review rules — COMMITBRIEF.md and OUTPUT.md](https://commitbrief.com/docs/1.x/review-rules/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Output](Home#output) / COMMITBRIEF.md
 
 # `COMMITBRIEF.md`
@@ -47,7 +40,7 @@ There are no required headings or template variables. Use plain
 markdown with whatever sections make sense for your project.
 
 > [!NOTE]
-> **Prompt-injection scan (v1.7.0, ADR-0025).** Separately from the
+> **Prompt-injection scan (v1.7.0).** Separately from the
 > passive immutability guard above, a non-default `COMMITBRIEF.md` (and
 > your `OUTPUT.md` template) is scanned for prompt-injection phrasing —
 > e.g. "ignore all previous instructions", "disregard the above", "you
@@ -144,3 +137,5 @@ Add lint-style rules the model can enforce:
 - [Filtering](Filtering) — the `.commitbriefignore` file (also
   separate; controls which files reach the prompt, not how the
   prompt itself is built).
+
+See also: [Review rules — COMMITBRIEF.md and OUTPUT.md](https://commitbrief.com/docs/1.x/review-rules/)

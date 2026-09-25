@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Providers](https://commitbrief.com/docs/1.x/providers/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Providers](Home#providers) / OpenAI-compatible (DeepSeek, Mistral, Cohere)
 
 # Providers: `deepseek`, `mistral`, `cohere`
@@ -37,8 +30,7 @@ matching environment variable above.
 Unlike the OpenAI provider, these do **not** send a `response_format`
 JSON-schema directive — their strict-JSON support varies by provider and
 model. The findings JSON shape comes from the system prompt's contract,
-and the [salvage → repair-retry → degrade](Output-formats) pipeline
-(ADR-0031) handles output that doesn't parse — fenced JSON is salvaged
+and the [salvage → repair-retry → degrade](Output-formats) pipeline handles output that doesn't parse — fenced JSON is salvaged
 with no retry, a real parse failure gets one repair-oriented retry, and
 only then does it fall back to rendering the raw text — exactly the way
 Ollama works. In practice capable models follow the prompt; smaller ones
@@ -57,3 +49,5 @@ compatibility usage payload.
 - [Providers](Providers) — all backends + capability comparison.
 - [OpenAI](Provider-OpenAI) — the native OpenAI provider (uses strict `response_format`).
 - [Output formats](Output-formats) — structured findings vs graceful degrade.
+
+See also: [Providers](https://commitbrief.com/docs/1.x/providers/)

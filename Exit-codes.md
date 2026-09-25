@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Exit codes](https://commitbrief.com/docs/1.x/exit-codes/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Operations](Home#operations) / Exit codes
 
 # `--fail-on` and exit codes
@@ -136,7 +129,7 @@ The generated pre-commit hook embeds `--fail-on=critical
 
 | Guard | Exit code on abort |
 |-------|--------------------|
-| `.commitbrief/` pre-send guard (ADR-0007) | 1 with `aborted by pre-send guard`. |
+| `.commitbrief/` pre-send guard | 1 with `aborted by pre-send guard`. |
 | Secret scanner | 1 with `aborted: pre-send secret scanner` (or non-interactive variant). |
 | Cost preflight | 1 with `aborted: cost preflight` (or non-interactive variant). |
 | `--fail-on` | 1 with the count + severity label. |
@@ -151,3 +144,5 @@ successful provider call).
 - [Review command](Review-command) — pipeline position.
 - [Global flags](Global-flags) — `--fail-on` flag listing.
 - [CommitBrief Review Action](https://github.com/CommitBrief/commitbrief-action) — run reviews on PRs in CI.
+
+See also: [Exit codes](https://commitbrief.com/docs/1.x/exit-codes/)

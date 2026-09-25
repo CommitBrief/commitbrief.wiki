@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Command reference — list](https://commitbrief.com/docs/1.x/list/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / list
 
 # `commitbrief list`
@@ -79,3 +72,5 @@ The `--output <file>` global flag also applies; `commitbrief list
 - [Config command](Config-command) — read or change resolved config values.
 - [Providers command](Providers-command) — masked view of provider keys.
 - [Output formats](Output-formats) — the `--markdown` / `--json` rendering modes.
+
+See also: [Command reference — list](https://commitbrief.com/docs/1.x/list/)

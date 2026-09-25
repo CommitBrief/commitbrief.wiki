@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Git hooks](https://commitbrief.com/docs/1.x/git-hooks/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / install-hook
 
 # `commitbrief install-hook`
@@ -144,3 +137,5 @@ allow a flagged value, add `--allow-secrets` to `args:`.
 - [Review command](Review-command) — what the hook body actually runs.
 - [Diff command](Diff-command) — the pre-push body's invocation form.
 - [Exit codes](Exit-codes) — how `--fail-on=critical` decides block / pass.
+
+See also: [Git hooks](https://commitbrief.com/docs/1.x/git-hooks/)

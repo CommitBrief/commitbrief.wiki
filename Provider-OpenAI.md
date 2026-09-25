@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Providers](https://commitbrief.com/docs/1.x/providers/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Providers](Home#providers) / OpenAI
 
 # Provider: OpenAI
@@ -40,16 +33,23 @@ Get an API key from <https://platform.openai.com/>.
 | `gpt-5.4-mini` | ✓ |
 | `gpt-5.5` | — |
 | `gpt-5.5-pro` | — |
+| `gpt-6-astra` | — |
+| `gpt-6-sol` | — |
+| `gpt-6-luna` | — |
 | `gpt-4o` | — |
 | `gpt-4o-mini` | — |
 
-The setup wizard offers the same list. The OpenAI client uses
-strict structured-output mode where supported.
+The setup wizard offers the same list with list price and a "not
+measured" quality label, and pressing Enter accepts the default
+(`gpt-5.4-mini`). The OpenAI client uses strict structured-output
+mode where supported.
 
 `gpt-5.5-pro` is served through OpenAI's **Responses API** rather
 than Chat Completions (it is not offered on Chat Completions). The
 call is synchronous and can take **several minutes** per review;
-plan timeouts accordingly. The other models use Chat Completions.
+plan timeouts accordingly. `gpt-6-astra`, `gpt-6-sol`, and
+`gpt-6-luna` are also Responses-API-only reasoning models. The
+other models use Chat Completions.
 
 ## Pricing (per 1M tokens)
 
@@ -58,6 +58,9 @@ plan timeouts accordingly. The other models use Chat Completions.
 | `gpt-5.4-mini` | $0.75 | $4.50 | $0.075 |
 | `gpt-5.5` | $5.00 | $30.00 | $0.50 |
 | `gpt-5.5-pro` | $30.00 | $180.00 | — |
+| `gpt-6-astra` | $10.00 | $50.00 | $1.00 |
+| `gpt-6-sol` | $2.00 | $10.00 | $0.20 |
+| `gpt-6-luna` | $0.10 | $0.50 | $0.01 |
 | `gpt-4o` | $2.50 | $10.00 | $1.25 |
 | `gpt-4o-mini` | $0.15 | $0.60 | $0.075 |
 
@@ -82,6 +85,9 @@ in `internal/provider/openai/pricing.go`.
 | `gpt-5.4-mini` | 400,000 |
 | `gpt-5.5` | 1,050,000 |
 | `gpt-5.5-pro` | 1,050,000 |
+| `gpt-6-astra` | 1,050,000 |
+| `gpt-6-sol` | 1,050,000 |
+| `gpt-6-luna` | 1,050,000 |
 | `gpt-4o` / `gpt-4o-mini` | 128,000 |
 
 ## Structured findings
@@ -90,11 +96,12 @@ OpenAI's strict JSON mode rejects optional properties, so the
 required-vs-optional split for the v1 schema is enforced at the
 provider boundary: `severity`, `file`, `line`, `title`,
 `description`, and `suggestion` are required; `line_end`,
-`language`, `snippet` are optional and prompt-driven. See
-ADR-0014 §1 for the full contract.
+`language`, `snippet` are optional and prompt-driven.
 
 ## See also
 
 - [Providers](Providers) — overview + comparison.
 - [Cost preflight](Cost-preflight) — how the estimate is computed.
 - [JSON schema](JSON-schema) — the v1 findings schema.
+
+See also: [Providers](https://commitbrief.com/docs/1.x/providers/)

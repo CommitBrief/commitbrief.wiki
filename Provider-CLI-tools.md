@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Providers](https://commitbrief.com/docs/1.x/providers/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Providers](Home#providers) / CLI tools
 
 # Provider: `claude-cli`, `gemini-cli`, and `codex-cli`
@@ -122,7 +115,7 @@ as a single prompt.
 
 ## Project context (`--with-context`)
 
-By default a review sees only the diff. With `--with-context` (ADR-0017)
+By default a review sees only the diff. With `--with-context`
 the agentic host CLI is allowed to read other files in the repository —
 callers of the changed code, type and interface definitions, sibling
 modules, the project's own conventions and docs — to ground its review in
@@ -154,7 +147,7 @@ Write and network-mutation capabilities are never granted in either mode.
 > reads autonomously. A read-only sandbox blocks *writes*, not the model
 > reading a file into its reasoning. CommitBrief prints a one-line
 > caution on every `--with-context` run; the flag itself is your consent.
-> Use it on repositories you trust. See [ADR-0017] in the project docs.
+> Use it on repositories you trust.
 
 Caching: a `--with-context` run and a diff-only run on the same diff are
 stored under **distinct cache keys**, so they never replay each other.
@@ -194,3 +187,5 @@ you are paying through the host subscription, not per-token to us.
 - [Providers](Providers) — overview + capability comparison.
 - [Doctor command](Doctor-command) — provider connection pings.
 - [Output formats](Output-formats) — plain-text vs structured rendering.
+
+See also: [Providers](https://commitbrief.com/docs/1.x/providers/)

@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Environment variables](https://commitbrief.com/docs/1.x/environment-variables/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Configuration](Home#configuration) / Environment variables
 
 # Environment variables
@@ -43,7 +36,7 @@ value).
 
 | Variable | Effect |
 |----------|--------|
-| `LANG` | **No longer drives language** (changed in v1.6.0, ADR-0021). Language is config-driven: `--lang` → repo `output.lang` → user `output.lang` → English. `LANG` may still affect non-language locale behavior in other libraries. |
+| `LANG` | **No longer drives language** (changed in v1.6.0). Language is config-driven: `--lang` → repo `output.lang` → user `output.lang` → English. `LANG` may still affect non-language locale behavior in other libraries. |
 
 ## Color output
 
@@ -86,3 +79,5 @@ For clarity — these are NOT environment-variable-driven:
 - [Global flags](Global-flags) — flags that override env vars.
 - [Localization](Localization) — `LANG` and locale handling.
 - [Providers](Providers) — provider credential variables.
+
+See also: [Environment variables](https://commitbrief.com/docs/1.x/environment-variables/)

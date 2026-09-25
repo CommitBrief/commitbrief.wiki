@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Flags](https://commitbrief.com/docs/1.x/flags/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Configuration](Home#configuration) / Global flags
 
 # Global flags
@@ -30,7 +23,7 @@ subcommands ignore them.
 | `--verbose` | `-v` | bool | false | Show token / cost / latency footer below the findings. |
 | `--quiet` | `-q` | bool | false | Suppress info messages on stderr (progress, "using built-in rules", etc.). |
 | `--color <mode>` | — | string | `auto` | `auto` / `always` / `never`. Auto detects TTY. `NO_COLOR` / `COMMITBRIEF_NO_COLOR` env vars override `always`. |
-| `--lang <code>` | — | string | (config / `en`) | AI **output** language (any recognized language, e.g. `tr`/`fr`/`de`). The CLI **interface** localizes only for `en`/`tr`, else English. Chain: `--lang` → repo `output.lang` → user `output.lang` → English; invalid/empty falls through (ADR-0021). |
+| `--lang <code>` | — | string | (config / `en`) | AI **output** language (any recognized language, e.g. `tr`/`fr`/`de`). The CLI **interface** localizes only for `en`/`tr`, else English. Chain: `--lang` → repo `output.lang` → user `output.lang` → English; invalid/empty falls through. |
 
 ## Filtering
 
@@ -79,7 +72,7 @@ commits' patches. Full detail in [Filtering](Filtering#commit-filters).
 | `--provider <name>` | string | (from config) | Override configured provider for this invocation. Mutually exclusive with `--cli`. |
 | `--model <name>` | string | (from config) | Override configured model for this invocation. |
 | `--cli <claude\|gemini\|codex>` | string | (none) | Shorthand for `--provider claude-cli` / `gemini-cli` / `codex-cli`. Mutually exclusive with `--provider`, `--json`, `--markdown` (UC-07). |
-| `--with-context` | bool | false | **CLI providers only.** Let the host CLI read project files beyond the diff (read-only, in the repo root) to ground the review (ADR-0017). Errors with an API provider. Prints a security caution each run — the agent may read files outside the diff (incl. untracked secrets) and the pre-send secret scan covers the diff only. See [Provider: CLI tools](Provider-CLI-tools#project-context---with-context). |
+| `--with-context` | bool | false | **CLI providers only.** Let the host CLI read project files beyond the diff (read-only, in the repo root) to ground the review. Errors with an API provider. Prints a security caution each run — the agent may read files outside the diff (incl. untracked secrets) and the pre-send secret scan covers the diff only. See [Provider: CLI tools](Provider-CLI-tools#project-context---with-context). |
 
 ## Cache + guards
 
@@ -88,9 +81,9 @@ commits' patches. Full detail in [Filtering](Filtering#commit-filters).
 | `--no-cache` | bool | false | Bypass cache (read AND write). Forces a fresh provider call. |
 | `--allow-secrets` | bool | false | Bypass the pre-send secret scanner. Use with care. |
 | `--no-cost-check` | bool | false | Skip the pre-send cost estimate prompt. |
-| `--no-flaky` | bool | false | Skip the deterministic flaky-test detector pre-pass (ADR-0022). Overrides `review.flaky`. Inert for CLI-tool-backed providers. See [Review](Review-command#flaky-test-detection). |
-| `--sandbox-rerun[=N]` | int | 0 (off) | Opt-in sandbox-rerun confirmation of flagged flaky tests (ADR-0022/ADR-0033): re-run each in isolation N times and classify by the pass/fail mix (mixed → confirmed flaky, all-fail → real failure, all-pass → transient/`info`). Bare `--sandbox-rerun` ⇒ N=5; overrides `review.sandbox_rerun`. **Double opt-in**: this flag/config only takes effect together with a non-empty `review.sandbox_command` (hand-edit only — `config set` rejects it); either alone is a no-op. Never runs on `commitbrief mcp`/`guard`. Test-name resolution is Go-only. See [Review](Review-command#sandbox-rerun-confirmation-opt-in). |
-| `--no-architecture` | bool | false | Skip architecture-aware review (ADR-0030): do not read `architecture.json` into the prompt for this run. Overrides `review.architecture`. See [Architecture-aware review](Review-command#architecture-aware-review). |
+| `--no-flaky` | bool | false | Skip the deterministic flaky-test detector pre-pass. Overrides `review.flaky`. Inert for CLI-tool-backed providers. See [Review](Review-command#flaky-test-detection). |
+| `--sandbox-rerun[=N]` | int | 0 (off) | Opt-in sandbox-rerun confirmation of flagged flaky tests: re-run each in isolation N times and classify by the pass/fail mix (mixed → confirmed flaky, all-fail → real failure, all-pass → transient/`info`). Bare `--sandbox-rerun` ⇒ N=5; overrides `review.sandbox_rerun`. **Double opt-in**: this flag/config only takes effect together with a non-empty `review.sandbox_command` (hand-edit only — `config set` rejects it); either alone is a no-op. Never runs on `commitbrief mcp`/`guard`. Test-name resolution is Go-only. See [Review](Review-command#sandbox-rerun-confirmation-opt-in). |
+| `--no-architecture` | bool | false | Skip architecture-aware review: do not read `architecture.json` into the prompt for this run. Overrides `review.architecture`. See [Architecture-aware review](Review-command#architecture-aware-review). |
 | `--show-prompt` | bool | false | Print the exact system + user prompt that would be sent to the model, then exit. **No provider call, no cache lookup, no cost.** Reflects every prompt-shaping flag (scope, `--with-context`, `--cli` / `--provider`, `--lang`) and honours `--output`. A transparency inspector for "what exactly leaves my machine?" — fuller than `dry-run`, which shows only metadata. |
 | `--yes` (`-y`) | bool | false | Auto-confirm prompts (pre-send `.commitbrief/` guard, init overwrite, cache clear). Since v0.9.1, `--yes` does **not** bypass the secret scanner or cost preflight — use the dedicated flags above. |
 
@@ -139,7 +132,7 @@ commitbrief --staged --timeout 0                  # ignore that default once
 | `--fail-on <sev>` | string | `""` (off) | Exit 1 if any finding meets/exceeds severity. Values: `critical`, `high`, `medium`, `low`, `info`, `any`, `none`. See [Exit codes](Exit-codes). |
 | `--min-severity <sev>` | string | `""` (off) | **Display-only** filter: hide findings below this severity in the rendered output (Cards, Markdown, `--copy`). Values: `critical`, `high`, `medium`, `low`, `info`, `none`. `--json` stays complete (machine contract) and `--fail-on` always evaluates the full set, so CI gating is never weakened. An invalid value errors. |
 
-## Signal control (ADR-0027)
+## Signal control
 
 A baseline and inline suppression cut repeat noise. Unlike `--min-severity`
 (display-only), these are **true removals**: a removed finding no longer counts
@@ -229,3 +222,5 @@ human-curated reference.
 - [Output formats](Output-formats) — `--json`, `--markdown`, cards.
 - [Exit codes](Exit-codes) — `--fail-on` and CI gating.
 - [Configuration files](Configuration-files) — config that flags override.
+
+See also: [Flags](https://commitbrief.com/docs/1.x/flags/)

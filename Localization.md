@@ -1,16 +1,9 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Configuration](https://commitbrief.com/docs/1.x/configuration/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Reference](Home#reference) / Localization
 
 # Localization
 
 CommitBrief separates two languages that are resolved from one chain but serve
-different purposes (ADR-0021):
+different purposes:
 
 - **AI output language** — the language the provider writes the review /
   summary / findings in. This can be **any recognized language** (~50, e.g.
@@ -38,8 +31,8 @@ through to the next source — it never short-circuits to English mid-chain. So
 an invalid `--lang xx` falls through to your repo config; an invalid repo
 `output.lang` falls through to your user config; and so on.
 
-> The system locale (`LANG` env var) is **not** consulted (changed in v1.6.0,
-> ADR-0021). Language is config-driven only, so the same repo/user config
+> The system locale (`LANG` env var) is **not** consulted (changed in v1.6.0).
+> Language is config-driven only, so the same repo/user config
 > produces the same language on every machine and in CI. A setup that
 > previously relied on `LANG=tr_TR` with no config now defaults to English —
 > set `output.lang` or pass `--lang` instead.
@@ -121,3 +114,5 @@ recognized set is treated as invalid and falls through the chain.
 - [Global flags](Global-flags) — `--lang` flag.
 - [Environment variables](Environment-variables) — note that `LANG` no longer
   drives language.
+
+See also: [Configuration](https://commitbrief.com/docs/1.x/configuration/)

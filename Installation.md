@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Installation](https://commitbrief.com/docs/1.x/installation/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Getting started](Home#getting-started) / Installation
 
 # Installation
@@ -99,7 +92,8 @@ so capturing output via `commitbrief --json | jq` stays clean.
   commit-range operations.
 - An LLM provider — see [Providers](Providers). The `mock` provider
   is registered for tests; production reviews need Anthropic, OpenAI,
-  Gemini, Ollama, or one of the CLI-tool-backed providers.
+  Gemini, DeepSeek, Mistral, Cohere, Ollama, or one of the
+  CLI-tool-backed providers.
 
 ## Uninstalling
 
@@ -118,3 +112,5 @@ if you want a fully clean uninstall.
 - [First-time setup](First-time-setup) — wizard, doctor, first run.
 - [Providers](Providers) — pick an LLM backend.
 - [Global flags](Global-flags) — `--version` and other flags.
+
+See also: [Installation](https://commitbrief.com/docs/1.x/installation/)

@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Review scopes](https://commitbrief.com/docs/1.x/review-scopes/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / diff
 
 # `commitbrief diff <args...>`
@@ -122,3 +115,5 @@ commitbrief diff HEAD~3 HEAD -- 'src/**' --dir src/handlers
 - [remote pr](Remote-pr-command) — review a GitHub PR end-to-end.
 - [Filtering](Filtering) — how `--file` / `--dir` layer on top.
 - [Global flags](Global-flags) — flags shared with every command.
+
+See also: [Review scopes](https://commitbrief.com/docs/1.x/review-scopes/)

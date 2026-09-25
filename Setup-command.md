@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Configuration](https://commitbrief.com/docs/1.x/configuration/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / setup
 
 # `commitbrief setup`
@@ -155,3 +148,5 @@ commitbrief setup --alias=cb
 - [Providers command](Providers-command) — switch / test / list
   providers after setup is done.
 - [Doctor command](Doctor-command) — verify the new configuration end-to-end.
+
+See also: [Configuration](https://commitbrief.com/docs/1.x/configuration/)

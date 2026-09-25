@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[MCP server — agent review gate](https://commitbrief.com/docs/1.x/mcp-server/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 # MCP server (`commitbrief mcp`)
 
 `commitbrief mcp` runs a **[Model Context Protocol](https://modelcontextprotocol.io)**
@@ -156,8 +149,7 @@ confirmation is skipped, so a flagged test stays at the static-only confidence
 level through this path even though a terminal `commitbrief` review with the
 same config would confirm it. This is not a bug to work around: an agent host
 must not execute repository code unattended, so `mcp` (and `guard`, which
-shares the same seam) deliberately never binds the runner. See ADR-0033 §6 for
-the full rationale.
+shares the same seam) deliberately never binds the runner.
 
 ## Notes and limits
 
@@ -181,3 +173,5 @@ the full rationale.
 - [Review (default command)](Review-command) — the pipeline the tool reuses.
 - [Configuration files](Configuration-files) · [Environment variables](Environment-variables) — how the provider/credentials resolve.
 - [`--fail-on` and exit codes](Exit-codes) — the gate semantics `fail_on` mirrors.
+
+See also: [MCP server — agent review gate](https://commitbrief.com/docs/1.x/mcp-server/)

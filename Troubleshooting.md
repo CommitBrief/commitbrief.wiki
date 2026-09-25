@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Troubleshooting](https://commitbrief.com/docs/1.x/troubleshooting/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Reference](Home#reference) / Troubleshooting
 
 # Troubleshooting
@@ -178,7 +171,7 @@ CommitBrief limit.
 ## `OUTPUT.md template is invalid at …`
 
 Your repo-local or user-level OUTPUT.md does not parse or fails
-to execute against an empty / sample finding set. ADR-0014 §5
+to execute against an empty / sample finding set. CommitBrief
 catches this **before** any provider call so a bad template does
 not burn tokens.
 
@@ -208,3 +201,5 @@ commitbrief list                        # full reference + current config summar
 - [Dry-run command](Dry-run-command) — inspect resolution and cost.
 - [List command](List-command) — full reference and config summary.
 - [Secret scanner](Secret-scanner) — the secrets-detected guard.
+
+See also: [Troubleshooting](https://commitbrief.com/docs/1.x/troubleshooting/)

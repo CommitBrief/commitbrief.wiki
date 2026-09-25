@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Review scopes](https://commitbrief.com/docs/1.x/review-scopes/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Configuration](Home#configuration) / Filtering
 
 # Filtering
@@ -335,7 +328,7 @@ See [Dry-run command](Dry-run-command) for the full report.
 Two other layers run before the LLM call but are *not* filters in
 the sense above:
 
-- The **`.commitbrief/` guard** (ADR-0007) prompts/aborts on a diff
+- The **`.commitbrief/` guard** prompts/aborts on a diff
   that touches files under `.commitbrief/`. It does not silently
   remove them.
 - The **secret scanner** looks for credential patterns and
@@ -362,3 +355,5 @@ commitbrief map --author alice --start-date 2026-06-01
 - [Global flags](Global-flags) — full flag reference for every filter.
 - [COMMITBRIEF.md](COMMITBRIEF-md) — semantic, LLM-side rules.
 - [Review command](Review-command) — scopes that filters narrow.
+
+See also: [Review scopes](https://commitbrief.com/docs/1.x/review-scopes/)

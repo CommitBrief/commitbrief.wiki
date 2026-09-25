@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Policy gate — guard](https://commitbrief.com/docs/1.x/policy-gate/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 # `guard` — declarative policy gate
 
 `commitbrief guard` evaluates a review's **actionable findings** against a
@@ -15,7 +8,7 @@ gating high-volume, often AI-authored pull requests at scale. It pairs with the
 [MCP server](MCP-server): an agent self-reviews via the `review` tool, and
 `guard` enforces the bar in CI.
 
-Introduced in **v1.10.0** (ADR-0029). Opt-in and additive — it changes nothing
+Introduced in **v1.10.0**. Opt-in and additive — it changes nothing
 about the existing commands or `--fail-on`.
 
 ## The policy file
@@ -134,8 +127,7 @@ with no override. The flaky detector's static findings are still evaluated
 against the policy as usual; only the empirical rerun confirmation is
 skipped, so a flagged test is gated at the static-only confidence level. This
 is deliberate: `guard` is meant to run non-interactively (often in CI), and a
-policy gate must not be the thing that arms unattended code execution. See
-ADR-0033 §6 for the full rationale.
+policy gate must not be the thing that arms unattended code execution.
 
 ## `guard` vs `--fail-on`
 
@@ -176,3 +168,5 @@ The scan carries `meta.provider: "builtin"` and `cost_usd: 0`; there was no mode
 - [Review (default command)](Review-command) — the pipeline `guard` runs in run-mode, including [signal control](Review-command#signal-control).
 - [MCP server](MCP-server) — the `review` tool whose JSON `guard --from-json` consumes.
 - [`--fail-on` and exit codes](Exit-codes) — the simpler one-threshold gate.
+
+See also: [Policy gate — guard](https://commitbrief.com/docs/1.x/policy-gate/)

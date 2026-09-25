@@ -1,16 +1,9 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Providers](https://commitbrief.com/docs/1.x/providers/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Providers](Home#providers) / Overview
 
 # Providers
 
-CommitBrief supports six review backends. Four call HTTPS APIs
-directly; two shell out to a host CLI tool. One additional `mock`
+CommitBrief supports ten review backends. Seven call HTTPS APIs
+directly; three shell out to a host CLI tool. One additional `mock`
 provider is registered for tests and not user-relevant.
 
 | Name | Type | API key | Page |
@@ -36,7 +29,7 @@ commitbrief setup
 commitbrief providers use openai
 
 # Override for one invocation.
-commitbrief --provider gemini --model gemini-3.5-flash --staged
+commitbrief --provider gemini --model gemini-3.1-flash-lite --staged
 
 # Shorthand for the CLI-tool-backed providers.
 commitbrief --cli claude --staged
@@ -67,6 +60,9 @@ of a dollar figure.
 | `anthropic` | — | `api.anthropic.com` |
 | `openai` | — | `api.openai.com` |
 | `gemini` | — | `generativelanguage.googleapis.com` |
+| `deepseek` | — | `api.deepseek.com` |
+| `mistral` | — | `api.mistral.ai/v1` |
+| `cohere` | — | `api.cohere.ai/compatibility/v1` |
 | `ollama` | `ollama` runtime running on `base_url` | `<base_url>` (default `http://localhost:11434`) |
 | `claude-cli` | `claude` (Claude Code) | (subprocess, no HTTPS from CommitBrief) |
 | `gemini-cli` | `gemini` (Google Gemini CLI) | (subprocess, no HTTPS from CommitBrief) |
@@ -78,9 +74,10 @@ must be running.
 
 ## Where models come from
 
-For Anthropic / OpenAI / Gemini / Ollama, the model is whatever you
-set in config (`providers.<name>.model` or `--model`). If unset,
-each provider falls back to its `DefaultModel()`.
+For the seven API providers (Anthropic, OpenAI, Gemini, DeepSeek,
+Mistral, Cohere, Ollama), the model is whatever you set in config
+(`providers.<name>.model` or `--model`). If unset, each provider
+falls back to its `DefaultModel()`.
 
 For CLI-tool providers, the host CLI manages model selection — the
 `model` config field is ignored.
@@ -91,3 +88,5 @@ For CLI-tool providers, the host CLI manages model selection — the
 - [Providers command](Providers-command) — list / switch / test
   providers.
 - [Configuration files](Configuration-files) — the YAML keys.
+
+See also: [Providers](https://commitbrief.com/docs/1.x/providers/)

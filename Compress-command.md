@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Review rules — COMMITBRIEF.md and OUTPUT.md](https://commitbrief.com/docs/1.x/review-rules/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / compress
 
 # `commitbrief compress`
@@ -79,11 +72,11 @@ transition in non-TTY/CI logs, and is suppressed by `--quiet`. The result
 block below it goes to stdout.
 
 ```
-⏺ Compressing /repo/COMMITBRIEF.md with provider=anthropic model=claude-opus-4-7 level=balanced …
+⏺ Compressing /repo/COMMITBRIEF.md with provider=anthropic model=claude-opus-5-5 level=balanced …
 Original:   8421 chars / ~2105 tokens
 Compressed: 4123 chars / ~1030 tokens
 Reduction:  51.0% (1075 tokens)
-Per-review input savings: $0.00161 (at claude-opus-4-7 rate)
+Per-review input savings: $0.00161 (at claude-opus-5-5 rate)
 Compression call cost: in=2127 out=1041 (≈$0.04719), latency 14.231s
 Backed up original to /repo/.commitbrief/backups/COMMITBRIEF.md.20260527T182913Z.bak
 Wrote compressed /repo/COMMITBRIEF.md
@@ -120,3 +113,5 @@ cp .commitbrief/backups/COMMITBRIEF.md.20260527T182913Z.bak COMMITBRIEF.md
 - [Init command](Init-command) — create the rules file compress requires.
 - [Cost preflight](Cost-preflight) — how the compression call's cost is gated.
 - [Providers](Providers) — the provider that performs the compression.
+
+See also: [Review rules — COMMITBRIEF.md and OUTPUT.md](https://commitbrief.com/docs/1.x/review-rules/)

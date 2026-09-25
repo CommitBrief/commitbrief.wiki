@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Review scopes](https://commitbrief.com/docs/1.x/review-scopes/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / Review
 
 # Review (default command)
@@ -80,15 +73,15 @@ review. Full semantics: [Filtering](Filtering#commit-filters).
 2. **Load rules** — read `COMMITBRIEF.md` (or fall back to the
    embedded default) and `OUTPUT.md` (template).
 3. **Fetch diff** — staged/unstaged from the git layer (go-git or
-   `git` CLI per ADR-0002), **or** — when a commit filter is set — the
-   concatenated patches of the matching commits (ADR-0035). The filter
+   `git` CLI, with a fallback between them), **or** — when a commit filter is set — the
+   concatenated patches of the matching commits. The filter
    is validated first, so a malformed date or a scope conflict fails
    before anything else runs.
 4. **Filter** — built-in ignore patterns → `.commitbriefignore` →
    `--file`/`--dir` allowlist → `--exclude-file`/`--exclude-dir`
    denylist.
 5. **Pre-send guards:**
-   - `.commitbrief/` guard (ADR-0007): if the diff touches files
+   - `.commitbrief/` guard: if the diff touches files
      under `.commitbrief/`, prompt for confirmation in a TTY; abort
      in a non-TTY unless `--yes` is set.
    - Secret scanner: if `guard.secret_scan` is true and the diff
@@ -110,12 +103,12 @@ review. Full semantics: [Filtering](Filtering#commit-filters).
 9. **Provider call** — sends the prompt; receives structured
    findings JSON (API providers) or pre-formatted plain text
    (CLI-tool-backed providers).
-10. **Flaky pre-pass merge** (ADR-0022) — for API/mock providers, a
+10. **Flaky pre-pass merge** — for API/mock providers, a
     deterministic static scan of the changed test files' added lines
     (see [Flaky-test detection](#flaky-test-detection)) is merged into
     the findings, skipping any line the model already flagged. Off via
     `--no-flaky` / `review.flaky: false`; inert for CLI-tool providers.
-11. **Signal control** (ADR-0027) — baseline then inline suppression are
+11. **Signal control** — baseline then inline suppression are
     applied as **true removals** (see [Signal control](#signal-control)):
     findings recorded in the user-private `.commitbrief/baseline.json`, and
     findings on a line carrying a `commitbrief-ignore` marker, are dropped
@@ -128,7 +121,7 @@ review. Full semantics: [Filtering](Filtering#commit-filters).
 
 ## Flaky-test detection
 
-A deterministic, provider-free pre-pass (ADR-0022) scans the **added lines of
+A deterministic, provider-free pre-pass scans the **added lines of
 changed test files** for high-precision flakiness anti-patterns and merges any
 matches into the findings — so they render, count toward `--fail-on`, and
 `--copy` like a model finding, but without a model call or any JSON-schema
@@ -257,8 +250,8 @@ unconditionally, regardless of flag or config — see
 > emitting a name `go test` cannot select, which exits 0 and reports a real
 > flake as "did not reproduce" without ever running it.
 
-See ADR-0033 (the maintainer's private decision-record SSOT) for the full
-execution-boundary rationale.
+The sandbox-rerun executor never runs on `commitbrief mcp` or `commitbrief
+guard`, by design: neither is meant to arm unattended code execution.
 
 ## Architecture-aware review
 
@@ -389,7 +382,7 @@ Every flag on [Global flags](Global-flags) applies. Most relevant:
 - **Guards**: `--allow-secrets`, `--no-cost-check`, `--no-flaky`, `--sandbox-rerun[=N]`, `--no-architecture`, `--yes`.
 - **CI gating**: `--fail-on=<critical|high|medium|low|info|any|none>`.
 - **Display filter**: `--min-severity=<critical|high|medium|low|info>` hides lower-severity findings from the rendered output (not `--json`/`--fail-on`).
-- **Signal control** (ADR-0027): `--update-baseline` / `--no-baseline` (and the `commitbrief-ignore` source marker) — see [Signal control](#signal-control). True removals (affect `--fail-on` and `--json`), unlike `--min-severity`.
+- **Signal control**: `--update-baseline` / `--no-baseline` (and the `commitbrief-ignore` source marker) — see [Signal control](#signal-control). True removals (affect `--fail-on` and `--json`), unlike `--min-severity`.
 - **Locale**: `--lang en|tr`.
 
 ## Suggest a commit message
@@ -415,7 +408,7 @@ commitbrief --staged --suggest-commit
   optional body). The review's `COMMITBRIEF.md` rules are not applied to
   authoring — they govern critique only.
 - The suggestion is a fresh call each run (not cached); the review itself
-  still uses the cache. See [ADR-0015] in the project docs.
+  still uses the cache.
 
 ## Exit codes
 
@@ -448,7 +441,7 @@ commitbrief --staged --dir cmd/server
 commitbrief --author alice --start-date 2026-07-01 --exclude-file '*_test.go'
 
 # Override the configured provider for this one invocation.
-commitbrief --provider gemini --model gemini-2.5-flash
+commitbrief --provider gemini --model gemini-3.8-flash
 
 # Use the locally-installed Claude Code CLI as the backend.
 commitbrief --cli claude --staged
@@ -460,3 +453,5 @@ commitbrief --cli claude --staged
 - [Global flags](Global-flags) — every flag this command inherits.
 - [Filtering](Filtering) — the full ignore + path-filter pipeline.
 - [Exit codes](Exit-codes) — precise `--fail-on` semantics.
+
+See also: [Review scopes](https://commitbrief.com/docs/1.x/review-scopes/)

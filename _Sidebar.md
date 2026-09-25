@@ -1,5 +1,3 @@
-**Archived — documentation has moved to [commitbrief.com/docs](https://commitbrief.com/docs/).**
-
 ### [CommitBrief Wiki](Home)
 
 **Getting started**
@@ -39,6 +37,7 @@
 **Commands · maintenance**
 - [`compress`](Compress-command)
 - [`cache`](Cache-command)
+- [`upgrade`](Upgrade-command)
 
 **Configuration**
 - [Configuration files](Configuration-files)
@@ -51,6 +50,7 @@
 - [Anthropic](Provider-Anthropic)
 - [OpenAI](Provider-OpenAI)
 - [Gemini](Provider-Gemini)
+- [OpenAI-compatible (DeepSeek/Mistral/Cohere)](Provider-OpenAI-compatible)
 - [Ollama](Provider-Ollama)
 - [CLI tools](Provider-CLI-tools)
 

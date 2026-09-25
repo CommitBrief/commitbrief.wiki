@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Operations](Home#operations) / Secret scanner
 
 # Secret scanner
@@ -47,7 +40,7 @@ helper — useful if you want to audit the set from a test.
 
 ## Adding your own patterns (`guard.secret_patterns`)
 
-Since **v1.7.0** (ADR-0024) you can extend the built-in list with your
+Since **v1.7.0** you can extend the built-in list with your
 own credential regexes in config — useful for internal or
 company-specific token formats:
 
@@ -170,3 +163,5 @@ files: a finding carries a file, a line and the pattern names, never the matched
 - [Configuration files](Configuration-files) — `guard.secret_scan`
   config field.
 - [Global flags](Global-flags) — `--allow-secrets` flag.
+
+See also: [Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)

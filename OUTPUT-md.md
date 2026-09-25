@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Review rules — COMMITBRIEF.md and OUTPUT.md](https://commitbrief.com/docs/1.x/review-rules/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Output](Home#output) / OUTPUT.md
 
 # `OUTPUT.md`
@@ -81,7 +74,7 @@ Exposed via `render.TemplateFuncs()`:
 | `groupBySeverity` | `[]Finding → map[Severity][]Finding` | Bucket findings by severity. Keys: `critical`, `high`, `medium`, `low`, `info`. |
 | `countFiles` | `[]Finding → int` | Count distinct files touched by the finding set. |
 
-The set is the public template contract (ADR-0014 §2); additions
+The set is the public template contract; additions
 are allowed in v1.x, removals require a schema bump.
 
 All built-in `text/template` actions also work — `range`, `if`,
@@ -90,7 +83,7 @@ All built-in `text/template` actions also work — `range`, `if`,
 ## Pre-send validation
 
 If you write a custom OUTPUT.md and the template is malformed,
-CommitBrief catches it **before** any provider call (ADR-0014 §5).
+CommitBrief catches it **before** any provider call.
 Three checks run on load:
 
 1. Parse — `text/template` syntax check.
@@ -149,3 +142,5 @@ Files touched: {{ countFiles .Findings }}
 - [JSON schema](JSON-schema) — the canonical Finding shape.
 - [COMMITBRIEF.md](COMMITBRIEF-md) — the team-shared review rules
   (separate, sent to the LLM).
+
+See also: [Review rules — COMMITBRIEF.md and OUTPUT.md](https://commitbrief.com/docs/1.x/review-rules/)

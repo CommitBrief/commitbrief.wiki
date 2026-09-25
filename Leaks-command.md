@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Credential audit — leaks](https://commitbrief.com/docs/1.x/leaks/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / leaks
 
 # `commitbrief leaks`
@@ -162,3 +155,5 @@ committed key as compromised from the moment it was pushed.
 - [Guard command](Guard-command) — the policy gate `--json` feeds.
 - [JSON schema](JSON-schema) — the document `--json` emits.
 - [Exit codes](Exit-codes) — why "found something" is not its own code.
+
+See also: [Credential audit — leaks](https://commitbrief.com/docs/1.x/leaks/)

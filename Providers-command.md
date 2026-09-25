@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Providers](https://commitbrief.com/docs/1.x/providers/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / providers
 
 # `commitbrief providers`
@@ -26,10 +19,10 @@ present in the merged config — alphabetically. An asterisk marks the
 active provider; the model and API-key status (masked) are shown.
 
 ```
-* anthropic   model=claude-opus-4-7              key=sk-ant-…abcd
-  gemini      model=gemini-2.5-flash             key=AIza…wxyz
+* anthropic   model=claude-opus-5-5              key=sk-ant-…abcd
+  gemini      model=gemini-3.8-flash             key=AIza…wxyz
   ollama      model=qwen2.5-coder:14b            key=http://localhost:11434
-  openai      model=gpt-4o-mini                  key=(not set)
+  openai      model=gpt-5.4-mini                  key=(not set)
 ```
 
 For Ollama (which needs no API key) the right column shows the
@@ -107,3 +100,5 @@ See [Providers](Providers) for what each one needs and supports.
 - [Setup command](Setup-command) — write API keys for a provider.
 - [Configuration files](Configuration-files) — where the provider selection is stored.
 - [Doctor command](Doctor-command) — diagnose provider reachability and credentials.
+
+See also: [Providers](https://commitbrief.com/docs/1.x/providers/)

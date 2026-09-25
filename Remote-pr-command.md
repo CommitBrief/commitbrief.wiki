@@ -1,17 +1,9 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Review a GitHub PR — remote pr](https://commitbrief.com/docs/1.x/remote-pr/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / remote pr
 
 # Command: `remote pr`
 
 > [!IMPORTANT]
-> Targeted at **v1.1.0**. See [ADR-0016] in the planning docs for the
-> design rationale.
+> Shipped in **v1.1.0**.
 
 `commitbrief remote pr <PR-ID>` reviews a GitHub pull request and writes
 the result back to GitHub: each finding is posted as an inline review
@@ -197,3 +189,5 @@ of them — see [Read-only mode](#read-only-mode---no-post).
 - [CLI tools](Provider-CLI-tools) — why CLI providers (claude-cli / gemini-cli / codex-cli) are refused.
 - [Severity levels](Severity) — what `--request-changes-on` ranks against.
 - [setup](Setup-command) — configure the required API provider.
+
+See also: [Review a GitHub PR — remote pr](https://commitbrief.com/docs/1.x/remote-pr/)

@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Commit graph — map](https://commitbrief.com/docs/1.x/commit-graph/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / map
 
 # `commitbrief map`
@@ -132,3 +125,5 @@ rather than quietly ignored:
 - [Dry-run command](Dry-run-command) — the counts `map` gives a shape to.
 - [Diff command](Diff-command) — reviewing the range you just inspected.
 - [Global flags](Global-flags) — the shared flag surface.
+
+See also: [Commit graph — map](https://commitbrief.com/docs/1.x/commit-graph/)

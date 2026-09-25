@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Output formats](https://commitbrief.com/docs/1.x/output-formats/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Output](Home#output) / JSON schema v1
 
 # JSON schema v1
@@ -69,7 +62,7 @@ will not change the documented shape.
 ```json
 {
   "provider": "anthropic",
-  "model": "claude-opus-4-7",
+  "model": "claude-opus-5-5",
   "lang": "en",
   "usage": {
     "input_tokens": 2105,
@@ -100,16 +93,16 @@ will not change the documented shape.
 | `latency_ms` | int64 | Round-trip latency in milliseconds. Zero on a local cache hit. |
 | `cached` | bool | `true` when the entry was served from the local response cache (no provider call). |
 | `timestamp` | string (RFC 3339) | When the review completed (or was cached). |
-| `baselined` | int | **Optional** (ADR-0027). Present only when non-zero: findings removed because their fingerprint is in the user-private `.commitbrief/baseline.json`. Removed findings are gone from `findings[]`; this is the count. |
-| `suppressed` | int | **Optional** (ADR-0027). Present only when non-zero: findings removed by an inline `commitbrief-ignore` marker. |
-| `retry_count` | int | **Optional** (ADR-0031). Present only when a repair retry ran: number of repair retries issued on this live review (`1`). Live-call-only — omitted on a cache hit. |
-| `degrade_reason` | string | **Optional** (ADR-0031). Present only when the review degraded to markdown-fallback: one of `empty`, `prose`, `malformed-json`, `schema`, `retry-error`. Live-call-only. |
-| `filtered_commits` | int | **Optional** (ADR-0035). Present only when the commit filters (`--author`, `--committer`, `--start-date`, `--end-date`, `--text`) selected a commit set: how many commits' patches were concatenated into the reviewed diff. Unlike `baselined`/`suppressed` this describes what went **into** the review, not what was removed from `findings[]`. Omitted on a staged/unstaged/range review. |
+| `baselined` | int | **Optional**. Present only when non-zero: findings removed because their fingerprint is in the user-private `.commitbrief/baseline.json`. Removed findings are gone from `findings[]`; this is the count. |
+| `suppressed` | int | **Optional**. Present only when non-zero: findings removed by an inline `commitbrief-ignore` marker. |
+| `retry_count` | int | **Optional**. Present only when a repair retry ran: number of repair retries issued on this live review (`1`). Live-call-only — omitted on a cache hit. |
+| `degrade_reason` | string | **Optional**. Present only when the review degraded to markdown-fallback: one of `empty`, `prose`, `malformed-json`, `schema`, `retry-error`. Live-call-only. |
+| `filtered_commits` | int | **Optional**. Present only when the commit filters (`--author`, `--committer`, `--start-date`, `--end-date`, `--text`) selected a commit set: how many commits' patches were concatenated into the reviewed diff. Unlike `baselined`/`suppressed` this describes what went **into** the review, not what was removed from `findings[]`. Omitted on a staged/unstaged/range review. |
 
 ## Degraded output
 
-When the LLM produced unparseable JSON (and the repair-oriented retry —
-ADR-0031 — also failed), the schema still validates but degrades:
+When the LLM produced unparseable JSON (and the repair-oriented retry
+also failed), the schema still validates but degrades:
 
 - `findings` is `[]` (empty array, type preserved).
 - `content` carries the raw LLM response so downstream tools can
@@ -132,3 +125,5 @@ ADR-0031 — also failed), the schema still validates but degrades:
 - [Severity](Severity) — severity ordering and meaning.
 - [Exit codes](Exit-codes) — how `--fail-on` maps severities to
   exit codes.
+
+See also: [Output formats](https://commitbrief.com/docs/1.x/output-formats/)

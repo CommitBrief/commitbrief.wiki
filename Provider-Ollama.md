@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Providers](https://commitbrief.com/docs/1.x/providers/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Providers](Home#providers) / Ollama
 
 # Provider: Ollama (local)
@@ -82,8 +75,7 @@ Ollama supports OpenAI-compatible JSON mode for many models;
 CommitBrief uses the standard chat-completion endpoint with a
 prompt-side JSON contract. Reliability depends on the model — a
 small instruct model may produce malformed JSON more often than
-the API providers, in which case the recovery ladder kicks in
-(ADR-0031): valid JSON wrapped in ` ```json ` fences is salvaged
+the API providers, in which case the recovery ladder kicks in: valid JSON wrapped in ` ```json ` fences is salvaged
 with no retry, a genuine parse failure triggers one repair-oriented
 retry, and only a second failure degrades (a `warning: LLM produced
 malformed JSON; falling back to plain-text view.` on stderr).
@@ -92,3 +84,5 @@ malformed JSON; falling back to plain-text view.` on stderr).
 
 - [Providers](Providers) — overview.
 - [Configuration files](Configuration-files) — full YAML schema.
+
+See also: [Providers](https://commitbrief.com/docs/1.x/providers/)

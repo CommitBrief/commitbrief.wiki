@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Operations](Home#operations) / Cost preflight
 
 # Cost preflight
@@ -39,7 +32,7 @@ estimated_cost           = provider.Pricing(model).Cost({
   [Provider page](Providers)) including cached-input discounts
   where supported. Rates can be overridden per model via
   `providers.<name>.pricing.<model>` in config — see
-  [Configuration files](Configuration-files) (OQ-09).
+  [Configuration files](Configuration-files).
 
 The output-token heuristic intentionally errs high; if the user
 cares about precision, lower the cost threshold rather than reach
@@ -123,3 +116,5 @@ commitbrief config set cost.warn_threshold_usd 0
 - [Review command](Review-command) — pipeline position.
 - [Configuration files](Configuration-files) — `cost.warn_threshold_usd`.
 - [Cache](Cache) — cache hits skip the preflight entirely.
+
+See also: [Safety, cost, and cache](https://commitbrief.com/docs/1.x/safety-and-cost/)

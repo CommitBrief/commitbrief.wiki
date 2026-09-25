@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Providers](https://commitbrief.com/docs/1.x/providers/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Providers](Home#providers) / Gemini
 
 # Provider: Google Gemini
@@ -19,7 +12,7 @@ provider: gemini
 providers:
   gemini:
     api_key: AIza...
-    model: gemini-3.5-flash
+    model: gemini-3.8-flash
 ```
 
 Equivalent CLI / env:
@@ -27,7 +20,7 @@ Equivalent CLI / env:
 ```sh
 commitbrief config set provider gemini
 commitbrief config set providers.gemini.api_key AIza...
-commitbrief config set providers.gemini.model gemini-3.5-flash
+commitbrief config set providers.gemini.model gemini-3.8-flash
 
 export GEMINI_API_KEY=AIza...
 ```
@@ -38,9 +31,18 @@ Get an API key from <https://aistudio.google.com/>.
 
 | Model ID | Default? | Context window |
 |----------|----------|----------------|
-| `gemini-3.5-flash` | ✓ | 1,000,000 tokens |
+| `gemini-3.8-flash` | ✓ | 1,000,000 tokens |
+| `gemini-3.5-flash` | — | 1,000,000 tokens |
+| `gemini-3.5-flash-lite` | — | 1,000,000 tokens |
 | `gemini-3.1-pro-preview` | — | 1,000,000 tokens |
 | `gemini-3.1-flash-lite` | — | 1,000,000 tokens |
+
+`gemini-3.8-flash` became the default in v1.18.0, replacing
+`gemini-3.5-flash`; pin the old model explicitly to keep the old
+behavior. It was picked by list price under an interim rule (the
+cheapest model in the vendor's current mid tier whose typical-diff
+estimate stays under the default `cost.warn_threshold_usd`), not by
+a quality measurement — no model here carries a quality claim.
 
 `gemini-3.1-pro-preview` is a **preview** model — the public pricing
 page lists the Pro tier only under that ID. The model constant will
@@ -54,19 +56,21 @@ over-context guard.
 
 | Model | Input | Output | Cached input |
 |-------|-------|--------|--------------|
-| `gemini-3.5-flash` | $1.50 | $9.00 | $0.375 |
-| `gemini-3.1-pro-preview` | $2.00 | $12.00 | $0.50 |
-| `gemini-3.1-flash-lite` | $0.25 | $1.50 | $0.0625 |
+| `gemini-3.8-flash` | $0.75 | $3.75 | $0.075 |
+| `gemini-3.5-flash` | $1.50 | $9.00 | $0.15 |
+| `gemini-3.5-flash-lite` | $0.30 | $2.50 | $0.03 |
+| `gemini-3.1-pro-preview` | $2.00 | $12.00 | $0.20 |
+| `gemini-3.1-flash-lite` | $0.25 | $1.50 | $0.025 |
 
 `gemini-3.1-pro-preview` has tiered pricing — requests above 200K
 input tokens are billed at $4 input / $18 output for the whole
 session. The binary snapshots the ≤200K base tier, so the verbose
 cost footer may under-report on very large inputs.
 
-Gemini's context-caching API is separate from inline prompt caching
-and is not currently wired into the CommitBrief integration; the
-cached-input rate (Gemini's implicit-cache read discount, ~0.25×
-input) is tracked for accurate reporting when it is.
+The cached-input rate above is the officially published "Context
+caching" read price for each model, not an approximation. Gemini's
+context-caching API is separate from inline prompt caching and is
+not currently wired into the CommitBrief integration.
 
 Rates from <https://ai.google.dev/gemini-api/docs/pricing>; the
 binary's table is in `internal/provider/gemini/pricing.go`.
@@ -89,3 +93,5 @@ as the other API providers.
 - [Providers](Providers) — overview + comparison.
 - [Cost preflight](Cost-preflight) — how the estimate is computed.
 - [JSON schema](JSON-schema) — the v1 findings schema.
+
+See also: [Providers](https://commitbrief.com/docs/1.x/providers/)

@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Upgrading — upgrade](https://commitbrief.com/docs/1.x/upgrade/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / upgrade
 
 # `commitbrief upgrade`
@@ -14,7 +7,7 @@ mechanism for however the running binary got there in the first place. One
 command works whether you installed via Homebrew, Scoop, `go install`, or a raw
 GitHub Releases tarball.
 
-Introduced in **v1.15.0** (ADR-0034).
+Introduced in **v1.15.0**.
 
 ## Synopsis
 
@@ -109,8 +102,7 @@ downloads to). That defends against a truncated or corrupted download, or an
 inconsistent CDN response — **not** against a compromised release: an attacker
 who could publish a malicious release could publish a matching malicious
 `checksums.txt` alongside it. Release-artifact signing (cosign or
-goreleaser's `signs:` block) is listed as future work, not shipped today
-(ADR-0034).
+goreleaser's `signs:` block) is listed as future work, not shipped today.
 
 **Only the binary is replaced.** Bundled man pages are not installed or
 refreshed by a manual-install upgrade — if you placed man pages yourself, you
@@ -242,7 +234,7 @@ its own behalf, and it only happens when you run this command — there is no
 passive or background version check, no nudge printed after a review, and no
 config key that would turn one on. The request carries nothing about you: an
 unauthenticated `GET` to `api.github.com` with a `commitbrief/<version>`
-User-Agent and nothing else (ADR-0034).
+User-Agent and nothing else.
 
 ## See also
 
@@ -250,3 +242,5 @@ User-Agent and nothing else (ADR-0034).
   detects and acts on.
 - [Exit codes](Exit-codes) — the two-code contract `--check` respects.
 - [Global flags](Global-flags) — `--yes`, `--json`.
+
+See also: [Upgrading — upgrade](https://commitbrief.com/docs/1.x/upgrade/)

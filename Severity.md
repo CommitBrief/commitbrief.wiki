@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Severity and CI gating](https://commitbrief.com/docs/1.x/severity/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Reference](Home#reference) / Severity levels
 
 # Severity levels
@@ -114,3 +107,5 @@ context.
   pass/fail.
 - [JSON schema](JSON-schema) — the wire format.
 - [COMMITBRIEF.md](COMMITBRIEF-md) — customising calibration.
+
+See also: [Severity and CI gating](https://commitbrief.com/docs/1.x/severity/)

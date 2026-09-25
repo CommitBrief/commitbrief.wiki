@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[CommitBrief documentation](https://commitbrief.com/docs/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 # CommitBrief Wiki
 
 [![Latest release](https://img.shields.io/github/v/release/CommitBrief/commitbrief?include_prereleases&sort=semver&label=release&color=2ea043)](https://github.com/CommitBrief/commitbrief/releases) [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](https://github.com/CommitBrief/commitbrief) [![Go](https://img.shields.io/github/go-mod/go-version/CommitBrief/commitbrief?label=go&color=00ADD8)](https://github.com/CommitBrief/commitbrief) [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-informational)](https://github.com/CommitBrief/commitbrief/releases)
@@ -23,8 +16,8 @@ provider of your choice.
 1. **Pick a scope** — staged/unstaged changes, a `diff` range, or a GitHub PR.
 2. **CommitBrief builds the prompt** — your `COMMITBRIEF.md` rules plus the
    filtered diff, with secret and cost guards in front of every provider call.
-3. **A provider reviews it** — Anthropic, OpenAI, Gemini, Ollama, or a host
-   CLI (`claude` / `gemini`).
+3. **A provider reviews it** — Anthropic, OpenAI, Gemini, DeepSeek,
+   Mistral, Cohere, Ollama, or a host CLI (`claude` / `gemini` / `codex`).
 4. **You get structured findings** — severity-coded cards, JSON, or markdown,
    with optional `--fail-on` gating for CI.
 
@@ -131,3 +124,5 @@ provider of your choice.
 - [Severity levels](Severity) — what critical / high / medium / low / info mean.
 - [Localization (en, tr)](Localization) — language selection and parity.
 - [Troubleshooting](Troubleshooting) — common symptoms and fixes.
+
+See also: [CommitBrief documentation](https://commitbrief.com/docs/)

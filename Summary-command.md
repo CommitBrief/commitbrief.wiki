@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Summarize changes — summary](https://commitbrief.com/docs/1.x/summary/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Commands](Home#commands) / summary
 
 # `commitbrief summary`
@@ -146,3 +139,5 @@ preflight, and cache.
 - [Secret scanner](Secret-scanner) / [Cost preflight](Cost-preflight) — the
   pre-send guards `summary` shares with reviews.
 - [Global flags](Global-flags) — flags shared with every command.
+
+See also: [Summarize changes — summary](https://commitbrief.com/docs/1.x/summary/)

@@ -1,10 +1,3 @@
-> **This wiki is archived and no longer updated.** CommitBrief's documentation lives at
-> [commitbrief.com/docs](https://commitbrief.com/docs/). For this topic, see
-> **[Run your first review](https://commitbrief.com/docs/1.x/first-review/)**. The content below is kept for reference and may not match the
-> current release.
-
----
-
 [Home](Home) / [Getting started](Home#getting-started) / Quick start
 
 # Quick start
@@ -18,8 +11,8 @@ commitbrief setup
 ```
 
 The interactive wizard asks you to pick a provider (Anthropic, OpenAI,
-Gemini, or Ollama), paste an API key (skipped for Ollama), pick a
-model, and runs a connectivity test. On success, the configuration
+Gemini, DeepSeek, Mistral, Cohere, or Ollama), paste an API key
+(skipped for Ollama), pick a model, and runs a connectivity test. On success, the configuration
 is written to `~/.commitbrief/config.yml`. Pass `--local` to write
 the repo-local `.commitbrief/config.yml` instead — useful when one
 repo needs different credentials.
@@ -110,3 +103,5 @@ findings to the system clipboard via OSC 52.
 - [First-time setup](First-time-setup) — detailed setup flow.
 - [Review command](Review-command) — scopes and review options.
 - [Filtering](Filtering) — narrow which files get reviewed.
+
+See also: [Run your first review](https://commitbrief.com/docs/1.x/first-review/)
