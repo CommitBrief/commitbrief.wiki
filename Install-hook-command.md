@@ -119,7 +119,7 @@ Add to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/CommitBrief/commitbrief
-    rev: v1.18.0
+    rev: v1.18.1
     hooks:
       - id: commitbrief          # language: golang — pre-commit builds the binary itself
       # - id: commitbrief-system   # language: system — use a binary already on PATH
