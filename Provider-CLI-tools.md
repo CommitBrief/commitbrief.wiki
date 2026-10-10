@@ -81,7 +81,7 @@ doctor table.
 
 ## Invocation shape
 
-Both providers wrap a single `Spec` from the `clireview` package:
+All three providers wrap a single `Spec` from the `clireview` package:
 
 | Field | Anthropic (claude-cli) | Gemini (gemini-cli) | OpenAI (codex-cli) |
 |-------|------------------------|---------------------|--------------------|
@@ -176,11 +176,12 @@ upgrades. The result is memoised per-Backend with `sync.Once` and
 the probe runs under a 5-second timeout — a hung host CLI cannot
 stall the review pipeline.
 
-## Pricing in the verbose footer
+## Pricing and cost preflight
 
-Both providers return `provider.Pricing{}` (all zero). The verbose
-footer shows token counts but `—` for the dollar amount, since
-you are paying through the host subscription, not per-token to us.
+All three providers return `provider.Pricing{}` (all zero). CLI
+providers print no verbose footer at all (plain-text output is
+streamed verbatim), and the cost preflight stays silent, since you are
+paying through the host subscription, not per-token to us.
 
 ## See also
 

@@ -11,16 +11,20 @@ an unchanged diff is essentially free.
 
 One JSON file per cached review. The cache is per-repo —
 `commitbrief cache clear` in one repo does not touch another
-repo's cache. The directory is gitignored automatically when the
-repo's `.gitignore` is updated by `commitbrief setup --local`.
+repo's cache. `.commitbrief/` is added to the repo's `.gitignore`
+automatically, both by `commitbrief setup --local` and on the first
+successful cache write.
 
 ## Cache key
 
 SHA-256 over the concatenation:
 
 ```
-diff_text + system_prompt + provider_name + model + lang_code + schema_version
+diff_text :: system_prompt :: provider_name : model : lang_code : schema_version
 ```
+
+A `:ctx` suffix is appended for `--with-context` runs and a `:mode:<m>` suffix
+for non-review modes such as `commit`, so those never collide with a plain review.
 
 Change any one input and you get a fresh review. In practice:
 
@@ -72,7 +76,7 @@ cache key, and the system-prompt hash was empty).
 |-------|---------|
 | `json` | Happy path — `content` is the structured findings JSON. |
 | `markdown-fallback` | LLM produced unparseable JSON twice; `content` is the raw markdown that was rendered as fallback. |
-| `plain-text` | CLI-tool-backed provider (claude-cli / gemini-cli); `content` is the host CLI's verbatim output. |
+| `plain-text` | CLI-tool-backed provider (claude-cli / gemini-cli / codex-cli); `content` is the host CLI's verbatim output. |
 
 ## Atomic writes
 
@@ -126,7 +130,7 @@ the `dry-run` cache-key matches) but skips the provider call.
 # Wipe everything for this repo.
 commitbrief cache clear
 
-# Bounded cleanup with defaults (keep newest 500 + last 7 days).
+# Bounded cleanup with defaults (an entry survives only if it is among the newest 500 AND no older than 7 days).
 commitbrief cache prune
 
 # Trim aggressively.

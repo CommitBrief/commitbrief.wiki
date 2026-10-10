@@ -15,10 +15,11 @@ The scanner walks two surfaces:
    the goal is to catch *new* leaks, not re-flag history that is
    already on disk somewhere.
 2. **User-authored rules content** — any non-default
-   `COMMITBRIEF.md` or `OUTPUT.md` you have written. These join the
-   system prompt verbatim, so a credential pasted into either file
-   would leak just as surely as one in the diff (UC-05). Embedded
-   defaults are presumed clean and skipped.
+   `COMMITBRIEF.md` or `OUTPUT.md` you have written. `COMMITBRIEF.md` joins the
+   system prompt verbatim, so a credential pasted into it would leak just
+   as surely as one in the diff (UC-05). `OUTPUT.md` is never sent to the
+   model, but it is scanned too, so a credential does not sit in a file
+   people share. Embedded defaults are presumed clean and skipped.
 
 ## Patterns matched
 
@@ -99,9 +100,8 @@ pre-selected on **No**. Piped/non-TTY input falls back to the typed
 | Any context, `--allow-secrets` | Skip the scanner entirely. |
 | `guard.secret_scan: false` in config | Skip the scanner entirely (whole-binary opt-out). |
 
-The matched-line list is still printed to stderr in the
-`--allow-secrets` case — you opted in, but you still see what was
-flagged.
+With `--allow-secrets` the scan does not run at all, so no
+matched-line list is printed.
 
 ## Disabling
 

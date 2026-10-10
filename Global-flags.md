@@ -24,6 +24,7 @@ subcommands ignore them.
 | `--quiet` | `-q` | bool | false | Suppress info messages on stderr (progress, "using built-in rules", etc.). |
 | `--color <mode>` | — | string | `auto` | `auto` / `always` / `never`. Auto detects TTY. `NO_COLOR` / `COMMITBRIEF_NO_COLOR` env vars override `always`. |
 | `--lang <code>` | — | string | (config / `en`) | AI **output** language (any recognized language, e.g. `tr`/`fr`/`de`). The CLI **interface** localizes only for `en`/`tr`, else English. Chain: `--lang` → repo `output.lang` → user `output.lang` → English; invalid/empty falls through. |
+| `--suggest-commit` | — | bool | false | After the review, make a second free-form call and print a single Conventional Commit message for the staged diff to stdout. **Read-only** — suggests, never writes git. Requires the staged scope (`--staged` or the default run); rejected with `--unstaged`, the `diff` subcommand, and `--json` / `--markdown` / `--output`. Works with any provider. See [Review](Review-command#suggest-a-commit-message). |
 
 ## Filtering
 
@@ -158,7 +159,6 @@ line directly above it. A scoped marker silences only that severity; unscoped
 silences any. The comment prefix is irrelevant (`//`, `#`, `--`, `/* */`). The
 marker is read from the **added** diff lines, so it lives in committed source and
 a reviewer sees it. See [Review](Review-command#signal-control).
-| `--suggest-commit` | — | bool | false | After the review, make a second free-form call and print a single Conventional Commit message for the staged diff to stdout. **Read-only** — suggests, never writes git. Requires the staged scope (`--staged` or the default run); rejected with `--unstaged`, the `diff` subcommand, and `--json` / `--markdown` / `--output`. Works with any provider. See [Review](Review-command#suggest-a-commit-message). |
 
 ## Configuration
 
@@ -199,7 +199,7 @@ Checked at run time rather than by cobra:
 commitbrief --version
 ```
 
-Prints `commitbrief vX.Y.Z (commit <sha>, built <iso-ts>)` and nothing
+Prints `commitbrief X.Y.Z (commit <sha>, built <iso-ts>)` and nothing
 else — the splash logo is suppressed for `--version` so the output is a
 single machine-parseable line (safe to pipe into a script). The commit
 and date are ldflags-injected at release time; `go install` fills the

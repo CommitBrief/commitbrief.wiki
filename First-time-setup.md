@@ -63,9 +63,10 @@ connection ping. Exits non-zero if any check fails. Detail at
 
 ### 4. (Optional) Provide an API key without typing it
 
-The wizard reads from these environment variables if set; the
-displayed prompt is masked but you can also bypass the wizard
-entirely by writing the config directly:
+The wizard itself does not read environment variables; its key prompt is
+masked. To skip it, either export the provider's key variable (for example
+`ANTHROPIC_API_KEY`, see [Environment variables](Environment-variables)) or
+write the config directly:
 
 ```sh
 commitbrief config set provider anthropic

@@ -29,7 +29,7 @@ after `--`).
 | `commitbrief diff HEAD~3 HEAD` | `git diff HEAD~3 HEAD` | The last three commits' net change. |
 | `commitbrief diff main feature` | `git diff main feature` | One branch vs another (working-tree-style). |
 | `commitbrief diff main...feature` | `git diff main...feature` | Three-dot range — `feature`'s changes since branching off `main` (PR style). |
-| `commitbrief diff <merge-sha>` | `git diff <merge-sha>` | First-parent diff of a merge commit. No special warning. |
+| `commitbrief diff <sha>` | `git diff <sha>` | The commit compared against your **working tree**, not the commit's own change. For one commit's change use `commitbrief diff <sha>^ <sha>`. |
 | `commitbrief diff HEAD -- '*.go'` | `git diff HEAD -- '*.go'` | Filter by pathspec after `--`. |
 
 Anything that `git diff` accepts works — the subcommand does not
@@ -84,8 +84,10 @@ call, same renderers. Only the diff source changes.
 - `diff` does not honor `--staged` / `--unstaged` — those flags are
   for the bare-command review path, not subcommands.
 - The merge-commit warning that earlier versions printed on
-  `--commit <merge-sha>` is gone (v0.9.0+). `commitbrief diff
-  <merge-sha>` follows git's first-parent semantics with no nudge.
+  `--commit <merge-sha>` is gone (v0.9.0+). `diff` hands its arguments to
+  `git diff` untouched, so there is no merge handling of its own. To review
+  a merge against its first parent, ask for it explicitly:
+  `commitbrief diff <merge-sha>^ <merge-sha>`.
 
 ## Examples
 
@@ -102,11 +104,11 @@ commitbrief diff main...feature
 # Restrict a PR-style review to Go files only.
 commitbrief diff main...feature -- '*.go'
 
-# Review a single historic commit.
-commitbrief diff abc1234
+# Review a single historic commit's change.
+commitbrief diff abc1234^ abc1234
 
 # Combine git-side pathspec with CommitBrief's --dir filter.
-commitbrief diff HEAD~3 HEAD -- 'src/**' --dir src/handlers
+commitbrief diff HEAD~3 HEAD --dir src/handlers -- 'src/**'
 ```
 
 ## See also

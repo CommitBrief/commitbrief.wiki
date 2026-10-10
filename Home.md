@@ -43,6 +43,7 @@ provider of your choice.
 | See which commits a filter selects | `commitbrief map` | [map](Map-command) |
 | Diagnose a broken setup | `commitbrief doctor` | [doctor](Doctor-command) |
 | Update to the latest version | `commitbrief upgrade` | [upgrade](Upgrade-command) |
+| Enable shell autocompletion | `commitbrief completion zsh` | [completion](Completion-command) |
 
 ## Getting started
 
@@ -85,6 +86,7 @@ provider of your choice.
 - [`compress`](Compress-command) — shrink `COMMITBRIEF.md` via the provider.
 - [`cache`](Cache-command) — inspect and prune the review cache.
 - [`upgrade`](Upgrade-command) — check GitHub Releases and install a newer CommitBrief, the right way for however you installed it.
+- [`completion`](Completion-command) — generate a shell autocompletion script (bash, zsh, fish, PowerShell).
 
 ## Configuration
 
@@ -95,7 +97,7 @@ provider of your choice.
 
 ## Providers
 
-- [Providers overview](Providers) — the nine review backends compared.
+- [Providers overview](Providers) — the ten review backends compared.
 - [Anthropic](Provider-Anthropic)
 - [OpenAI](Provider-OpenAI)
 - [Google Gemini](Provider-Gemini)

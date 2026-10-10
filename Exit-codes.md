@@ -95,7 +95,8 @@ GitHub Actions — drive the binary directly for a gate:
 
 …or use the dedicated **[CommitBrief Review Action](https://github.com/CommitBrief/commitbrief-action)**
 to review the PR with inline comments + a verdict (`comment` mode, via
-`remote pr`) or an exit-code gate (`gate` mode, via `diff --fail-on`):
+`remote pr`) an exit-code gate (`gate` mode, via `diff --fail-on`), or a declarative policy gate
+(`guard` mode, via [`guard`](Guard-command)):
 
 ```yaml
 permissions:
@@ -106,7 +107,7 @@ steps:
     with:
       provider: anthropic
       api-key: ${{ secrets.ANTHROPIC_API_KEY }}
-      # mode: comment (default) | gate
+      # mode: comment (default) | gate | guard
 ```
 
 GitLab CI:
@@ -132,6 +133,7 @@ The generated pre-commit hook embeds `--fail-on=critical
 | `.commitbrief/` pre-send guard | 1 with `aborted by pre-send guard`. |
 | Secret scanner | 1 with `aborted: pre-send secret scanner` (or non-interactive variant). |
 | Cost preflight | 1 with `aborted: cost preflight` (or non-interactive variant). |
+| Token preflight (opt-in, `guard.token_preflight`) | 1 with `aborted: token preflight`. |
 | `--fail-on` | 1 with the count + severity label. |
 
 All of these are pipeline-level exit-1 outcomes; they happen

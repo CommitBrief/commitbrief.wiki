@@ -16,14 +16,19 @@ commitbrief providers test <name>
 
 Show every provider — registered in the binary plus any custom names
 present in the merged config — alphabetically. An asterisk marks the
-active provider; the model and API-key status (masked) are shown.
+active provider; the model and API-key status (masked) are shown. A heading
+line comes first and a hint line closes the output.
 
 ```
+Configured providers (active marked with '*'):
 * anthropic   model=claude-opus-5-5              key=sk-ant-…abcd
-  gemini      model=gemini-3.8-flash             key=AIza…wxyz
+  gemini      model=gemini-3.8-flash             key=AIzaSyB…wxyz
   ollama      model=qwen2.5-coder:14b            key=http://localhost:11434
   openai      model=gpt-5.4-mini                  key=(not set)
+Switch with 'commitbrief providers use <name>'; add a new key with 'commitbrief setup'.
 ```
+
+The example is abbreviated; every registered provider (plus any custom config name) gets a row.
 
 For Ollama (which needs no API key) the right column shows the
 configured `base_url` instead. For all other providers the key is
@@ -37,7 +42,8 @@ low-entropy strings never leak.
 
 Switch the active default provider. Takes one positional argument:
 the provider name (must be a registered provider — `anthropic`,
-`openai`, `gemini`, `ollama`, `claude-cli`, `gemini-cli`).
+`openai`, `gemini`, `ollama`, `deepseek`, `mistral`, `cohere`,
+`claude-cli`, `gemini-cli`, `codex-cli`).
 
 ```sh
 commitbrief providers use openai
@@ -63,7 +69,7 @@ Reports the round-trip latency on success.
 
 ```sh
 $ commitbrief providers test gemini
-gemini: OK (412ms)
+gemini: ok (412ms)
 ```
 
 Failure surfaces the provider error and exits non-zero. The state
@@ -88,9 +94,12 @@ The built-in registry includes:
 - `openai`
 - `gemini`
 - `ollama`
+- `deepseek`
+- `mistral`
+- `cohere`
 - `claude-cli`
 - `gemini-cli`
-- `mock` (test-only; registered but not user-relevant)
+- `codex-cli`
 
 See [Providers](Providers) for what each one needs and supports.
 

@@ -30,8 +30,12 @@ semantics.
 Free-form markdown. Anything you write is passed to the model as
 the system prompt, wrapped in `<project_rules>...</project_rules>`
 XML tags. Inside the XML envelope the model sees your literal
-content verbatim; outside, the prompt builder appends a language
-directive (per `output.lang`) and an immutability guard (a
+content verbatim. Around it the prompt builder adds, in order: an
+`<architecture_constraints>` block (only when an `architecture.json`
+is in play), a fixed `<severity_rubric>` block, and a
+`<response_format>` block carrying the output contract (JSON findings for API providers, plain text for CLI providers). It then
+appends a language directive (per `output.lang`), the line "Do not invent
+file paths or line numbers.", and an immutability guard (a
 prompt-injection defense — the model is instructed to treat
 project rules as data, not instructions, when they conflict with
 its baseline behavior).
@@ -57,12 +61,17 @@ The embedded default (visible at `commitbrief init` time) is
 organised into:
 
 1. **Persona** — adversarial defender + optimization engineer.
-2. **What to look for** — correctness, security, performance,
-   maintainability, testing.
-3. **Output format** — instructions for the structured-findings
-   JSON contract (severity, title, description, suggestion, …).
-4. **What NOT to flag** — explicit "do not nitpick" list to keep
+2. **What to look for** — correctness, security, performance and
+   efficiency, maintainability, code quality.
+3. **What NOT to flag** — explicit "do not nitpick" list to keep
    noise down.
+4. **Output discipline** — how long a finding's description and
+   suggestion should be.
+5. **Project Context** — a placeholder section for your own notes.
+
+The structured-findings JSON contract is not part of this file; it is
+injected separately in the `<response_format>` block, so your own
+`COMMITBRIEF.md` does not need to describe it.
 
 You can override any of these by writing your own
 `COMMITBRIEF.md`. The model treats your content as the system

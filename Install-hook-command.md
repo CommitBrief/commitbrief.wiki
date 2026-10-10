@@ -18,10 +18,28 @@ commitbrief install-hook [--hook=<name>] [--uninstall]
 |-----------|----------|-------------------|
 | `pre-commit` | ✓ (default) | Runs `commitbrief --staged --fail-on=critical --quiet --no-cost-check`. Blocks the commit on any critical-severity finding. |
 | `commit-msg` | no | Same body as `pre-commit`. (Useful when you want the review to happen *after* the commit message is composed.) |
-| `pre-push` | no | Reads git's per-ref stdin protocol (`<local-ref> <local-sha> <remote-ref> <remote-sha>` per line) and runs `commitbrief diff <remote>..<local> --fail-on=critical --quiet --no-cost-check` for each ref being pushed. Skips branch deletions; for new branches reviews the tip commit. |
+| `pre-push` | no | Reads git's per-ref stdin protocol (`<local-ref> <local-sha> <remote-ref> <remote-sha>` per line) and, for each ref being pushed, runs `commitbrief diff <range> --fail-on=critical --quiet --no-cost-check`. The working tree is never part of the diff. See [pre-push ranges](#pre-push-ranges). |
 
 `post-commit`, `post-receive`, and other hooks are intentionally
 not supported.
+
+## Pre-push ranges
+
+For every ref git feeds the hook, the body first peels the pushed object to a
+commit (`git rev-parse --verify "<local-sha>^{commit}"`), so an annotated tag
+is reviewed through the commit it points at. A ref that does not resolve to a
+commit is skipped with a warning and does not block the push. Then:
+
+| Ref being pushed | Range reviewed |
+|------------------|----------------|
+| Branch deletion (all-zero local sha) | Skipped. |
+| Existing branch | `<remote-sha>..<tip>` — only the commits the push adds. |
+| New branch (all-zero remote sha) | The tip commit alone: `<tip>^..<tip>`. |
+| New branch whose tip is a root commit | The tip against the empty tree. |
+| New branch whose parent is not available locally (for example a shallow clone) | Skipped, with a warning on stderr. |
+
+A new branch is reviewed by its tip commit only, not its whole history, so the
+first push of a long-lived branch does not turn into a full-repository review.
 
 ## Flags
 
@@ -101,7 +119,7 @@ Add to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/CommitBrief/commitbrief
-    rev: v1.8.0
+    rev: v1.18.0
     hooks:
       - id: commitbrief          # language: golang — pre-commit builds the binary itself
       # - id: commitbrief-system   # language: system — use a binary already on PATH

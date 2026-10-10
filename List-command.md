@@ -25,12 +25,15 @@ A static markdown document built into the binary. Covers:
 
 - Review (default) scopes and inherited flags
 - The `diff` subcommand
+- `summary`, `commit`
 - `init`, `setup`, `providers (list|use|test)`
 - `config (show|get|set)`
 - `doctor`, `install-hook`, `compress`
-- `cache (clear|prune)`
+- `guard`, `mcp`, `remote pr`
+- `leaks`, `map`
+- `cache (clear|prune|stats|inspect)`, `upgrade`
 - `dry-run`, `list`
-- Global flags and environment variables
+- Global flags
 - Filtering layers
 
 ### 2. Current configuration
@@ -42,7 +45,6 @@ A live snapshot of what the binary would do *right now*:
   default)
 - Where `OUTPUT.md` is sourced from
 - Cache footprint (entry count + total size)
-- Active language + source
 
 > [!IMPORTANT]
 > API keys are **never** printed here. Use `commitbrief providers

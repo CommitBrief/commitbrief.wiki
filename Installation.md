@@ -3,10 +3,9 @@
 # Installation
 
 CommitBrief ships pre-built binaries for Linux, macOS, and Windows on
-amd64 and arm64. Goreleaser uploads them to GitHub Releases on every
-stable tag and skips pre-releases (e.g. `v1.0.0-rc.1`) — pre-release
-versions are available from the Releases page directly but do not
-update the Homebrew formula or Scoop manifest.
+amd64 and arm64. Goreleaser publishes them to GitHub Releases on every
+tag. A pre-release tag (e.g. `v1.0.0-rc.1`) is published too, marked as a
+pre-release; only the Homebrew formula and Scoop manifest are not updated for it.
 
 ## Homebrew (macOS and Linux)
 
@@ -63,9 +62,9 @@ are at:
 <https://github.com/CommitBrief/commitbrief/releases>
 
 Download the archive that matches your platform (e.g.
-`commitbrief_Darwin_arm64.tar.gz`), extract it, and place the
+`commitbrief_1.18.0_darwin_arm64.tar.gz`), extract it, and place the
 binary somewhere on your `PATH`. Each archive ships the `commitbrief`
-binary plus generated man pages under `man/`.
+binary, `LICENSE`, `README.md`, `CHANGELOG.md`, and generated man pages under `man/`.
 
 ## Verifying the install
 
@@ -76,7 +75,7 @@ commitbrief --version
 A successful install reports something like:
 
 ```
-commitbrief v1.0.0 (commit abc1234, built 2026-05-27T12:34:56Z)
+commitbrief 1.0.0 (commit abc1234, built 2026-05-27T12:34:56Z)
 ```
 
 In a TTY, the splash logo prints to stderr before most commands run,

@@ -375,7 +375,7 @@ Every flag on [Global flags](Global-flags) applies. Most relevant:
 - **Output**: `--json`, `--markdown`, `--output <file>`, `--copy`,
   `--compact`, `--verbose`/`-v`, `--quiet`/`-q`, `--color`.
 - **Provider override**: `--provider <name>`, `--model <name>`,
-  `--cli <claude|gemini>` (shorthand for `--provider <name>-cli`;
+  `--cli <claude|gemini|codex>` (shorthand for `--provider <name>-cli`;
   mutually exclusive with `--provider` AND with `--json` /
   `--markdown` since CLI providers emit pre-formatted text).
 - **Cache**: `--no-cache` to bypass.
@@ -383,7 +383,7 @@ Every flag on [Global flags](Global-flags) applies. Most relevant:
 - **CI gating**: `--fail-on=<critical|high|medium|low|info|any|none>`.
 - **Display filter**: `--min-severity=<critical|high|medium|low|info>` hides lower-severity findings from the rendered output (not `--json`/`--fail-on`).
 - **Signal control**: `--update-baseline` / `--no-baseline` (and the `commitbrief-ignore` source marker) — see [Signal control](#signal-control). True removals (affect `--fail-on` and `--json`), unlike `--min-severity`.
-- **Locale**: `--lang en|tr`.
+- **Locale**: `--lang <code>` — the AI output language; any recognized language works (e.g. `tr`, `fr`, `de`). Only the CLI's own interface text is limited to `en` and `tr`.
 
 ## Suggest a commit message
 

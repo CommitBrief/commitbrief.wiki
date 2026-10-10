@@ -78,11 +78,11 @@ falls back to the typed `y/N` line, and a non-TTY run aborts outright
 
 ## Providers with zero pricing
 
-Ollama, `claude-cli`, and `gemini-cli` return `Pricing{}` (all
+Ollama, `claude-cli`, `gemini-cli`, and `codex-cli` return `Pricing{}` (all
 zero). The cost preflight short-circuits silently — estimated
 cost is always 0, never above the threshold, so the prompt never
-fires. The verbose footer shows `—` instead of a dollar figure
-in these cases.
+fires. The verbose footer prints no cost line at all when the
+cost is zero.
 
 ## Disabling
 

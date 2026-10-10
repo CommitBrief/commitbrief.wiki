@@ -90,7 +90,7 @@ Three checks run on load:
 2. Empty-findings execute — template runs against an empty
    `[]Finding{}`.
 3. Sample-findings execute — template runs against a synthetic
-   sample of one finding per severity.
+   sample of two findings (one `critical`, one `info`).
 
 A failure aborts the run with:
 `OUTPUT.md template is invalid at <path>:\n  <error>\n\nThe
@@ -134,7 +134,7 @@ Files touched: {{ countFiles .Findings }}
 - It does NOT apply to the cards renderer (that has its own
   lipgloss-styled layout).
 - It does NOT apply to CLI-tool-backed providers
-  (`claude-cli` / `gemini-cli` emit pre-formatted text directly).
+  (`claude-cli` / `gemini-cli` / `codex-cli` emit pre-formatted text directly).
 
 ## See also
 

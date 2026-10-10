@@ -140,7 +140,7 @@ independent — use either or both.
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--policy <path>` | `.commitbrief/policy.yml` | policy file (resolved relative to the repo root) |
+| `--policy <path>` | `.commitbrief/policy.yml` | policy file (the default path is resolved against the repo root; an explicit `--policy` is used as given, relative to the current directory) |
 | `--from-json <file\|->` | — | consume-mode: evaluate a prior schema-v1 review instead of running one |
 | `--unstaged` | false | run-mode: review the working tree instead of the staged index |
 | `--diff <range>` | — | run-mode: review an arbitrary `git diff` range (repeatable) |

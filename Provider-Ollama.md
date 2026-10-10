@@ -60,20 +60,20 @@ it is stored verbatim.
 ## Pricing
 
 `provider.Pricing{}` — all zero. The cost preflight
-short-circuits and the verbose footer shows `—` instead of a
-dollar figure. The token counts are still reported.
+short-circuits and the verbose footer prints no cost line. The token counts are still reported.
 
 ## Context window
 
-Reported by the Ollama API per model. Defaults vary by model — a
-14B-parameter model typically declares 32k–128k depending on
-configuration.
+Ollama does not expose the context window over `/api/chat`, so CommitBrief
+uses a small built-in map (`qwen2.5-coder:14b` and `:7b` 32,768;
+`llama3.3:latest` and `llama3.2:latest` 128,000) and falls back to 8,192 tokens
+for any other model. If you raise `num_ctx` in a Modelfile the real ceiling can
+be larger than what CommitBrief assumes.
 
 ## Structured findings
 
-Ollama supports OpenAI-compatible JSON mode for many models;
-CommitBrief uses the standard chat-completion endpoint with a
-prompt-side JSON contract. Reliability depends on the model — a
+CommitBrief calls Ollama's native `/api/chat` endpoint with
+`format: json`, plus a prompt-side JSON contract. Reliability depends on the model — a
 small instruct model may produce malformed JSON more often than
 the API providers, in which case the recovery ladder kicks in: valid JSON wrapped in ` ```json ` fences is salvaged
 with no retry, a genuine parse failure triggers one repair-oriented

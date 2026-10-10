@@ -16,8 +16,9 @@ The parent command does nothing on its own.
 ## Where the cache lives
 
 `<repo-root>/.commitbrief/cache/` — one JSON file per cached review.
-Cache key is a SHA-256 over `diff + system_prompt + provider +
-model + lang + schema_version`. Entries are written atomically
+Cache key is a SHA-256 over `diff::system_prompt::provider:model:lang:schema_version`,
+plus a `:ctx` marker for `--with-context` runs and a `:mode:<m>` marker for
+non-review modes (for example `commit`). Entries are written atomically
 (temp file + rename) so an interrupted write does not corrupt the
 store.
 
@@ -84,9 +85,9 @@ gets what humans expect.
 Pruned 87 entr(y/ies) (1.2 MB); 213 remain.
 ```
 
-The numbers refer to candidates within the provider/model filter
-(or all entries when those flags are unset). Entries outside the
-filter are untouched and not counted in the survivor total.
+The removed count covers candidates only (entries within the
+provider/model filter, or all entries when those flags are unset); the
+survivor total also includes the untouched entries outside the filter.
 
 ## `cache stats`
 
@@ -151,11 +152,13 @@ prune` stays the manual stand-in. See [Configuration files](Configuration-files)
 ## Examples
 
 ```sh
-# Default prune: keep 500 newest + everything from the last 7 days.
+# Default prune: keep only entries that are among the 500 newest AND
+# no older than 7 days.
 commitbrief cache prune
 
 # Keep only the last 50 entries; everything else gone.
-commitbrief cache prune --keep-last=50 --older-than=0d
+# (--older-than=0d would delete every entry: survivors must satisfy both windows.)
+commitbrief cache prune --keep-last=50 --older-than=100y
 
 # Drop only the long tail of an outdated model.
 commitbrief cache prune --provider=anthropic --model=claude-3-opus

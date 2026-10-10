@@ -25,12 +25,6 @@ empty (or `base_url` for Ollama).
 missing credential, or `commitbrief providers use <name>` to
 switch to a provider that already has credentials.
 
-## `API key for provider … is not set`
-
-Same root cause as above; surfaces later in the pipeline if
-`doctor` was skipped. Check `commitbrief providers list` to see
-which providers have keys.
-
 ## `commitbrief --version` shows the wrong version
 
 You probably have two binaries on different points of `$PATH`.
@@ -114,11 +108,12 @@ providers), prompt size near the context limit, Ollama with a
 small model that does not honor JSON mode well. Switch to a
 larger model or check whether the diff is near the context window.
 
-## `Aborted by pre-send guard`
+## `aborted by pre-send guard`
 
 Your diff touches files under `.commitbrief/` and either you are
-in a non-TTY context without `--yes`, or you answered no to the
-guard prompt.
+in a non-TTY context without `--yes` (the message is then
+`Aborting (non-interactive mode); pass --yes to override.`), or you
+answered no to the guard prompt.
 
 **Why the guard fires:** `.commitbrief/` files are usually
 user-specific (per-repo config, OUTPUT.md template) and
@@ -156,15 +151,15 @@ diff).
 
 ## `argument list too long` from a CLI-tool-backed provider
 
-Rare — should only affect `gemini-cli` for very large diffs (the
+Rare — should only affect `gemini-cli` and `codex-cli` for very large diffs (the
 combined prompt exceeds the platform's `ARG_MAX`, typically
 ~128 KB).
 
-**Why:** `gemini-cli` passes the prompt as an argv argument;
+**Why:** `gemini-cli` and `codex-cli` pass the prompt as an argv argument;
 `claude-cli` switched to stdin transport in v0.9.2 (UC-24) and is
 not affected.
 
-**Fix:** for huge diffs, prefer `claude-cli` or one of the API
+**Fix:** for huge diffs, prefer `claude-cli` (the only CLI provider that reads the prompt from stdin) or one of the API
 providers. The diff size limit is a host-CLI constraint, not a
 CommitBrief limit.
 

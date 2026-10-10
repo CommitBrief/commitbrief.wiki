@@ -12,7 +12,7 @@ merge.
 | User-level | `~/.commitbrief/config.yml` | Defaults that apply everywhere. |
 | Repo-local | `<repo-root>/.commitbrief/config.yml` | Per-repo overrides. Gitignored — auto-added on first write. |
 
-Either file may be absent; `commitbrief.Default()` fills in a
+Either file may be absent; `config.Default()` fills in a
 reasonable skeleton when both are missing.
 
 The user-level path can be overridden via the `COMMITBRIEF_CONFIG`
@@ -60,8 +60,10 @@ providers:                                   # per-provider settings
     model: ""                                # ignored; CLI manages its own
   gemini-cli:                                # uses local `gemini` binary
     model: ""
+  codex-cli:                                 # uses local `codex` binary
+    model: ""
 output:
-  lang: en                                   # supported: en | tr; unsupported codes coerce to en
+  lang: en                                   # AI output language: any recognized code (e.g. tr, fr); the CLI interface itself localizes for en | tr only
   stream: true                               # currently unused but reserved
   color: auto                                # auto | always | never (overridden by --color)
 cache:
@@ -83,6 +85,7 @@ commit:
   type: plain                                # default --type for `commitbrief commit`
   generate: 1                                # default --generate (alternatives to offer)
 review:
+  baseline: true                             # signal-control baseline: hide findings accepted in .commitbrief/baseline.json; --no-baseline / --update-baseline override per-run
   flaky: true                                # deterministic flaky-test detector pre-pass; --no-flaky overrides per-run
   sandbox_rerun: 0                            # opt-in sandbox-rerun confirmation: re-run a flagged test N times in isolation; 0 = off; --sandbox-rerun[=N] overrides per-run
   sandbox_command: []                         # the rerun executor: argv list (NOT a shell string), e.g. ["go", "test", "-run", "^{{.Test}}$", "./..."]; requires sandbox_rerun > 0 too (double opt-in, either alone is a no-op); hand-edit only, `config set` rejects this key; never runs on `mcp`/`guard`; test-name resolution is Go-only
@@ -102,9 +105,9 @@ review:
 |------------|------|---------|-------|
 | `version` | int | `1` | Schema version. Currently always 1; bumped on a breaking schema change. |
 | `provider` | string | `anthropic` | Active provider. Must match a registered provider name. |
-| `providers.<name>.api_key` | string | (empty) | Provider API key. Not used by `ollama`, `claude-cli`, `gemini-cli`. |
+| `providers.<name>.api_key` | string | (empty) | Provider API key. Not used by `ollama`, `claude-cli`, `gemini-cli`, `codex-cli`. |
 | `providers.<name>.model` | string | (empty) | Provider-specific model. Empty → use provider's `DefaultModel()`. |
-| `providers.<name>.base_url` | string | (empty for most; `http://localhost:11434` for `ollama` via defaults) | Override the API endpoint. Used by `ollama` and the OpenAI-compatible providers. |
+| `providers.<name>.base_url` | string | (filled by defaults for `anthropic` `https://api.anthropic.com`, `openai` `https://api.openai.com/v1`, `ollama` `http://localhost:11434`; empty otherwise) | Override the API endpoint. Used by `ollama` and the OpenAI-compatible providers. |
 | `providers.<name>.pricing.<model>.input_per_1m` | float | (built-in) | Override the input rate ($/1M tokens) for one model. Zero/omitted → built-in snapshot. Affects cost preflight, verbose footer, cached cost. |
 | `providers.<name>.pricing.<model>.output_per_1m` | float | (built-in) | Override the output rate ($/1M tokens). |
 | `providers.<name>.pricing.<model>.cached_input_per_1m` | float | (built-in) | Override the cached-input rate ($/1M tokens). |
@@ -122,6 +125,7 @@ review:
 | `command.default` | string | `""` | Argument string applied to a **bare** `commitbrief` (no args) — e.g. `--unstaged --cli gemini`. Bypassed the moment any flag/subcommand is passed. Empty = built-in `--staged`. Whitespace-split; no shell quoting. |
 | `commit.type` | string | `plain` | Default `--type` for [`commitbrief commit`](Commit-command). One of `plain`, `conventional`, `conventional+body`, `gitmoji`, `subject+body`. Overridden by the `--type` flag. |
 | `commit.generate` | int | `1` | Default `--generate` for `commitbrief commit` — how many message alternatives to offer (1–10). Overridden by the `--generate` flag. |
+| `review.baseline` | bool | `true` | Honor the user-private signal-control baseline (`.commitbrief/baseline.json`): findings accepted there are removed from the result. `--no-baseline` ignores it for one run; `--update-baseline` rewrites it from the current findings. Precedence: flag, then this key, then the built-in `true`. |
 | `review.flaky` | bool | `true` | Run the deterministic flaky-test detector pre-pass for API/mock providers. `false` disables it; the `--no-flaky` flag overrides per-run. See [Review](Review-command#flaky-test-detection). |
 | `review.sandbox_rerun` | int | `0` | Opt-in sandbox-rerun confirmation: re-run a flagged test N times in isolation. `0` = off. Only takes effect together with a non-empty `review.sandbox_command` below (double opt-in) — this key alone is a no-op. `--sandbox-rerun[=N]` overrides per-run. See [Review](Review-command#sandbox-rerun-confirmation-opt-in). |
 | `review.sandbox_command` | list of strings | `[]` | The sandbox-rerun executor: a **list of argv elements, not a shell string**, each a Go `text/template` over `{{.File}}`/`{{.Line}}`/`{{.Test}}`, run with no shell via `exec.CommandContext`. Requires `review.sandbox_rerun` > 0 too. **Hand-edit only** — `config set review.sandbox_command` is rejected, same treatment as `guard.secret_patterns`. Runs against the working tree, not the staged snapshot. Never runs on `commitbrief mcp` or `commitbrief guard`. Test-name resolution is **Go-only** — non-Go files skip the rerun (stderr warning) and keep their bare static finding. See [Review](Review-command#sandbox-rerun-confirmation-opt-in). |
@@ -135,7 +139,7 @@ A key in `config.yml` with no matching field above is a **hard load error** by d
 loading fails before a review, `doctor`, or any other command runs:
 
 ```
-config: ~/.commitbrief/config.yml: unknown key "guard.regexp" (allowed: name, regex); did you mean "regex"?
+config: ~/.commitbrief/config.yml: unknown key "guard.secret_patterns[0].regexp" (allowed: name, regex); did you mean "regex"?
 ```
 
 The message names the file, the exact dotted path, the allowed siblings at that level,

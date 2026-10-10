@@ -27,7 +27,13 @@ wizard** and installs a shell alias for `commitbrief` instead — see
    - Anthropic (Claude) — needs API key
    - OpenAI (GPT) — needs API key
    - Google Gemini — needs API key
+   - DeepSeek — needs API key
+   - Mistral — needs API key
+   - Cohere — needs API key
    - Ollama (local) — needs base URL, no API key
+
+   The CLI-tool providers (`claude-cli`, `gemini-cli`, `codex-cli`) are not
+   offered by the wizard; select them with `providers use` or `--cli`.
 2. **API key.** For providers with `NeedsKey: true`, the wizard
    prompts for the key with password masking (`huh.EchoModePassword`).
    A link to the provider's console (Anthropic / OpenAI / AI Studio)
@@ -38,7 +44,7 @@ wizard** and installs a shell alias for `commitbrief` instead — see
    never forces a key re-entry.
 3. **Base URL.** For Ollama only, the wizard asks for the base URL,
    defaulting to `http://localhost:11434`.
-4. **Model.** For Anthropic / OpenAI / Gemini the wizard offers the
+4. **Model.** For Anthropic / OpenAI / Gemini / DeepSeek / Mistral / Cohere the wizard offers the
    static model list (see each [Provider page](Providers)). For
    Ollama it queries `<base-url>/api/tags` and lists the models you
    have pulled locally; if discovery fails (Ollama not running,

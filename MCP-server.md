@@ -66,8 +66,12 @@ The tool result has two content blocks:
 
 1. **A text summary** — finding counts by severity, the provider/model used,
    whether the response was cached, and a `GATE FAILED: …` note when `fail_on`
-   tripped.
-2. **The JSON schema-v1 document** — the same bytes `commitbrief --json` emits.
+   tripped. When `min_severity` hides findings, it also carries the note
+   `Findings below X severity are excluded from this result (min_severity).`
+2. **The JSON schema-v1 document** — the same schema `commitbrief --json` emits.
+   With `min_severity` set, its `findings[]` holds only findings at or above
+   that severity; the `fail_on` gate still evaluates the full, unfiltered set.
+   The CLI's own `--json` output is never filtered this way.
 
 A genuine failure (no git repo, no changes to review, a provider error, or an
 aborted secret-scan guard) is returned as an **MCP tool error** (`isError: true`)

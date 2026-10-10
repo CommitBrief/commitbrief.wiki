@@ -13,6 +13,9 @@ overridden by explicit CLI flags.
 | `ANTHROPIC_API_KEY` | Sets `providers.anthropic.api_key`. |
 | `OPENAI_API_KEY` | Sets `providers.openai.api_key`. |
 | `GEMINI_API_KEY` | Sets `providers.gemini.api_key`. |
+| `DEEPSEEK_API_KEY` | Sets `providers.deepseek.api_key`. |
+| `MISTRAL_API_KEY` | Sets `providers.mistral.api_key`. |
+| `COHERE_API_KEY` | Sets `providers.cohere.api_key`. |
 | `OLLAMA_HOST` | Sets `providers.ollama.base_url`. Useful when Ollama runs on a non-default host or port. |
 
 These are read once at startup via `config.ApplyEnv`. Empty values
@@ -66,7 +69,7 @@ override anything in `config.yml`.
 
 For clarity — these are NOT environment-variable-driven:
 
-- API key for `claude-cli` / `gemini-cli`: the host CLI manages its
+- API key for `claude-cli` / `gemini-cli` / `codex-cli`: the host CLI manages its
   own credentials; CommitBrief just shells out to it.
 - Custom cache directory: hardcoded to
   `<repo>/.commitbrief/cache/`.

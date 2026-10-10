@@ -38,6 +38,7 @@
 - [`compress`](Compress-command)
 - [`cache`](Cache-command)
 - [`upgrade`](Upgrade-command)
+- [`completion`](Completion-command)
 
 **Configuration**
 - [Configuration files](Configuration-files)

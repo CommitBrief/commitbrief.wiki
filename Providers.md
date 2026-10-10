@@ -50,8 +50,8 @@ commitbrief --cli claude --staged
 CLI-tool providers are a thin subprocess wrapper around the host's
 own CLI; CommitBrief feeds the combined prompt in and streams stdout
 out verbatim. Their `Pricing()` returns zero, so the cost preflight
-short-circuits silently and the verbose footer shows `—` instead
-of a dollar figure.
+short-circuits silently, and no verbose footer is printed
+(plain-text output is streamed verbatim).
 
 ## Provider name vs binary expectation
 

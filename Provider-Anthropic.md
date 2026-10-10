@@ -95,13 +95,15 @@ Reported by the provider for `dry-run` and the cost preflight's
 CommitBrief uses Anthropic's ephemeral prompt-caching (5-minute
 TTL) to cut repeated-input cost ~10×. The cache happens on
 Anthropic's side; CommitBrief sends the system-prompt section
-marked for caching. Cache hits show in the verbose footer as
-`Cached input: N tokens`.
+marked for caching. Cache hits show in the verbose footer's
+Tokens line as `(provider cached: N)`.
 
 ## Structured findings
 
-The Anthropic integration uses a tool-call (forced) to get
-structured JSON back, then parses against the v1 schema. If the
+The Anthropic integration uses a tool-call to get
+structured JSON back (forced via `tool_choice` for most models;
+`claude-opus-5-5` and `claude-fable-5-1` reject a forced tool choice, so
+they use `tool_choice: auto` and the model calls the tool voluntarily), then parses against the v1 schema. If the
 first attempt produces unparseable JSON, one retry fires with a
 nudge to produce strict JSON. A second failure falls back to
 markdown rendering and prints a `warning: LLM produced malformed

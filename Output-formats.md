@@ -42,10 +42,10 @@ Strict machine-readable form. Top-level shape:
 
 ```json
 {
-  "schema": "v1",
-  "content": "<raw markdown response from the LLM>",
+  "schema": 1,
+  "content": "",                      // empty on the happy path; raw response only when parsing degraded
   "findings": [ /* see JSON schema page */ ],
-  "summary": { /* aggregate counters */ },
+  "summary": {},
   "meta": { /* provider/model/lang/tokens/cost/latency */ }
 }
 ```
@@ -57,11 +57,11 @@ The schema is **v1** and frozen at v1.0.0; v1.x will not change it.
 
 ## CLI-tool-backed providers (plain text passthrough)
 
-`claude-cli` and `gemini-cli` emit pre-formatted plain text from
+`claude-cli`, `gemini-cli`, and `codex-cli` emit pre-formatted plain text from
 the host CLI, not structured findings. The cards renderer is
 skipped; the host CLI's output is streamed verbatim to stdout
-(or to `--output <file>` since v0.9.2). `--json` and `--markdown`
-are rejected upfront with these providers.
+(or to `--output <file>` since v0.9.2). Combining the `--cli` flag with
+`--json` or `--markdown` is rejected upfront.
 
 ## Output destinations
 

@@ -80,7 +80,7 @@ no attribution.
 | `--text` | — | Only commits whose message — or whose branch name — contains this text. |
 | `--max-commits` / `--merges` | 200 / off | Cap the commit selection; keep merge commits. Modifiers: they need one of the filters above. |
 | `--provider`, `--model`, `--cli` | from config | Select the backend, identical to a review. `--cli claude\|gemini\|codex` uses a host CLI tool. |
-| `--with-context` | off | CLI providers only — let the host CLI agent read files beyond the diff to ground the digest. Errors on an API provider. See [`--with-context`](Review-command#--with-context). |
+| `--with-context` | off | CLI providers only — let the host CLI agent read files beyond the diff to ground the digest. Errors on an API provider. See [`--with-context`](Provider-CLI-tools#project-context---with-context). |
 | `--no-cost-check`, `--allow-secrets`, `--no-cache` | off | Same meaning as on a review. |
 | `--show-prompt` | off | Print the exact prompt that would be sent, then exit (no provider call). |
 
