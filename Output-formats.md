@@ -32,7 +32,7 @@ produces markdown (non-TTY).
 
 The template has access to `.Findings` (typed
 `[]Finding{Severity, File, Line, Title, Description, Language,
-Snippet, Suggestion, LineEnd}`) plus helpers like
+Snippet, Suggestion, LineEnd, RuleID, Fingerprint}`) plus helpers like
 `groupBySeverity`, `upper`, `countFiles`. See
 [OUTPUT.md](OUTPUT-md) for the template reference.
 
@@ -55,13 +55,20 @@ See [JSON schema](JSON-schema) for the full field list.
 
 The schema is **v1** and frozen at v1.0.0; v1.x will not change it.
 
+## SARIF
+
+`--sarif` writes a SARIF 2.1.0 log for GitHub Code Scanning. Requires v1.19.0
+or later. Exclusive with `--json`, `--markdown`, `--suggest-commit`, `--cli` and
+`--show-prompt`. See
+[SARIF](SARIF).
+
 ## CLI-tool-backed providers (plain text passthrough)
 
 `claude-cli`, `gemini-cli`, and `codex-cli` emit pre-formatted plain text from
 the host CLI, not structured findings. The cards renderer is
 skipped; the host CLI's output is streamed verbatim to stdout
 (or to `--output <file>` since v0.9.2). Combining the `--cli` flag with
-`--json` or `--markdown` is rejected upfront.
+`--json`, `--markdown` or `--sarif` is rejected upfront.
 
 ## Output destinations
 
@@ -110,5 +117,7 @@ every other invocation keep the logo.
   system prompt.
 - [OUTPUT.md](OUTPUT-md) — the markdown template.
 - [JSON schema](JSON-schema) — the `--json` contract.
+- [SARIF](SARIF) — Code Scanning output.
+- [Rule IDs](Rule-taxonomy) — the closed list behind `rule_id`.
 
 See also: [Output formats](https://commitbrief.com/docs/1.x/output-formats/)

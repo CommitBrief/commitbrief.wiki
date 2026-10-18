@@ -50,6 +50,11 @@ providers:                                   # per-provider settings
         output_per_1m: 30.00                 # omitted/zero fields keep the built-in value
         cached_input_per_1m: 0.50
   deepseek: { api_key: sk-... }              # + mistral, cohere — see [Providers](Providers)
+  openai-compatible:                         # base_url and model are required
+    base_url: http://localhost:8000/v1
+    model: my-model
+    api_key_env: LOCAL_LLM_KEY               # optional
+    context_window: 32768                    # optional
   gemini:
     api_key: AIza...
     model: gemini-3.1-pro-preview
@@ -108,6 +113,8 @@ review:
 | `providers.<name>.api_key` | string | (empty) | Provider API key. Not used by `ollama`, `claude-cli`, `gemini-cli`, `codex-cli`. |
 | `providers.<name>.model` | string | (empty) | Provider-specific model. Empty → use provider's `DefaultModel()`. |
 | `providers.<name>.base_url` | string | (filled by defaults for `anthropic` `https://api.anthropic.com`, `openai` `https://api.openai.com/v1`, `ollama` `http://localhost:11434`; empty otherwise) | Override the API endpoint. Used by `ollama` and the OpenAI-compatible providers. |
+| `providers.<name>.api_key_env` | string | (empty) | Requires v1.19.0 or later. Environment variable holding the key. Wins over `api_key`; set but empty is an error. Inert for the `*-cli` providers. |
+| `providers.<name>.context_window` | int | (built-in) | Requires v1.19.0 or later. Token window for the preflight; without it `openai-compatible` skips the preflight. |
 | `providers.<name>.pricing.<model>.input_per_1m` | float | (built-in) | Override the input rate ($/1M tokens) for one model. Zero/omitted → built-in snapshot. Affects cost preflight, verbose footer, cached cost. |
 | `providers.<name>.pricing.<model>.output_per_1m` | float | (built-in) | Override the output rate ($/1M tokens). |
 | `providers.<name>.pricing.<model>.cached_input_per_1m` | float | (built-in) | Override the cached-input rate ($/1M tokens). |

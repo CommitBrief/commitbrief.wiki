@@ -47,6 +47,11 @@ commitbrief diff main...feature --file src/main.go
 commitbrief diff main...feature --dir src --exclude-dir src/generated
 ```
 
+## SARIF output
+
+`commitbrief diff <range> --sarif -o commitbrief.sarif` writes a SARIF 2.1.0
+log for Code Scanning (Requires v1.19.0 or later). See [SARIF](SARIF).
+
 ## Commit filters change what the args mean
 
 Adding a commit filter (`--author`, `--committer`, `--start-date`,

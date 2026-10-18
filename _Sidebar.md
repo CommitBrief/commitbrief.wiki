@@ -51,7 +51,7 @@
 - [Anthropic](Provider-Anthropic)
 - [OpenAI](Provider-OpenAI)
 - [Gemini](Provider-Gemini)
-- [OpenAI-compatible (DeepSeek/Mistral/Cohere)](Provider-OpenAI-compatible)
+- [OpenAI-compatible (DeepSeek/Mistral/Cohere/custom)](Provider-OpenAI-compatible)
 - [Ollama](Provider-Ollama)
 - [CLI tools](Provider-CLI-tools)
 
@@ -60,6 +60,8 @@
 - [`COMMITBRIEF.md`](COMMITBRIEF-md)
 - [`OUTPUT.md`](OUTPUT-md)
 - [JSON schema v1](JSON-schema)
+- [Rule IDs](Rule-taxonomy)
+- [SARIF](SARIF)
 
 **Operations**
 - [Cache behavior](Cache)

@@ -1,6 +1,6 @@
-[Home](Home) / [Providers](Home#providers) / OpenAI-compatible (DeepSeek, Mistral, Cohere)
+[Home](Home) / [Providers](Home#providers) / OpenAI-compatible (DeepSeek, Mistral, Cohere, custom)
 
-# Providers: `deepseek`, `mistral`, `cohere`
+# Providers: `deepseek`, `mistral`, `cohere`, `openai-compatible`
 
 These three providers talk to OpenAI-compatible Chat Completions
 endpoints, so CommitBrief drives them through the same `openai-go` SDK it
@@ -43,6 +43,38 @@ and shown in the `--verbose` footer. Refresh them when a provider changes
 prices. No automatic prompt-cache discount is assumed for Mistral/Cohere;
 DeepSeek's cache-hit rate is listed but may not be reported through the
 compatibility usage payload.
+
+`deepseek`, `mistral` and `cohere` no longer send `OPENAI_ORG_ID` and
+`OPENAI_PROJECT_ID` as `OpenAI-Organization` / `OpenAI-Project` headers.
+
+## `openai-compatible`
+
+Requires v1.19.0 or later. For any other endpoint that speaks Chat Completions
+(vLLM, LM Studio, LiteLLM, a corporate gateway).
+
+```yaml
+provider: openai-compatible
+providers:
+  openai-compatible:
+    base_url: http://localhost:8000/v1   # required
+    model: qwen2.5-coder-32b-instruct    # required
+    api_key_env: LOCAL_LLM_KEY           # optional
+    context_window: 32768                # optional, enables the token preflight
+    pricing:
+      qwen2.5-coder-32b-instruct: { input_per_1m: 0.40, output_per_1m: 1.20 }
+```
+
+- Key lookup: `api_key_env`, then `api_key`, then no `Authorization` header.
+- No `response_format` is sent.
+- `OpenAI-Organization` and `OpenAI-Project` headers are never sent.
+- No price declared: cost shows as unknown, one stderr note is printed and the
+  cost confirmation is skipped. A price of `0.0` counts as not declared.
+- No `context_window`: the token preflight is skipped with a note.
+- Plain `http://` to a non-loopback host prints a one-line stderr warning, also
+  under `--quiet`; it is never a refusal.
+- `doctor` fails when `api_key_env` names an empty variable; `dry-run` prints
+  `Cost estimate: unknown` and, when the provider cannot be built,
+  `Provider unavailable: <reason>`.
 
 ## See also
 

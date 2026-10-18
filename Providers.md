@@ -2,7 +2,7 @@
 
 # Providers
 
-CommitBrief supports ten review backends. Seven call HTTPS APIs
+CommitBrief supports eleven review backends. Eight call HTTPS APIs
 directly; three shell out to a host CLI tool. One additional `mock`
 provider is registered for tests and not user-relevant.
 
@@ -14,6 +14,7 @@ provider is registered for tests and not user-relevant.
 | `deepseek` | HTTPS API (OpenAI-compatible) | required | [OpenAI-compatible](Provider-OpenAI-compatible) |
 | `mistral` | HTTPS API (OpenAI-compatible) | required | [OpenAI-compatible](Provider-OpenAI-compatible) |
 | `cohere` | HTTPS API (OpenAI-compatible) | required | [OpenAI-compatible](Provider-OpenAI-compatible) |
+| `openai-compatible` | HTTPS API (any OpenAI-compatible endpoint) | optional | [OpenAI-compatible](Provider-OpenAI-compatible) |
 | `ollama` | HTTPS API (local) | not needed | [Ollama](Provider-Ollama) |
 | `claude-cli` | host-CLI subprocess | not needed (uses Claude Code's auth) | [CLI tools](Provider-CLI-tools) |
 | `gemini-cli` | host-CLI subprocess | not needed (uses Gemini CLI's auth) | [CLI tools](Provider-CLI-tools) |
@@ -44,7 +45,7 @@ commitbrief --cli claude --staged
 | Cards / JSON / Markdown rendering | All three available | Plain-text emit only |
 | `--fail-on` severity gate | Honored | Not applicable (no severity field) |
 | Per-call cost | Billed via the provider | Counts against your host CLI subscription |
-| `--json` / `--markdown` allowed | Yes | **No** — Cobra rejects the combination |
+| `--json` / `--markdown` / `--sarif` allowed | Yes | **No** — rejected before any call |
 | `--output <file>` | Yes | Yes (UC-07, since v0.9.2) |
 
 CLI-tool providers are a thin subprocess wrapper around the host's
@@ -63,6 +64,7 @@ short-circuits silently, and no verbose footer is printed
 | `deepseek` | — | `api.deepseek.com` |
 | `mistral` | — | `api.mistral.ai/v1` |
 | `cohere` | — | `api.cohere.ai/compatibility/v1` |
+| `openai-compatible` | — | `<base_url>` (you set it) |
 | `ollama` | `ollama` runtime running on `base_url` | `<base_url>` (default `http://localhost:11434`) |
 | `claude-cli` | `claude` (Claude Code) | (subprocess, no HTTPS from CommitBrief) |
 | `gemini-cli` | `gemini` (Google Gemini CLI) | (subprocess, no HTTPS from CommitBrief) |
@@ -74,8 +76,8 @@ must be running.
 
 ## Where models come from
 
-For the seven API providers (Anthropic, OpenAI, Gemini, DeepSeek,
-Mistral, Cohere, Ollama), the model is whatever you set in config
+For the eight API providers (Anthropic, OpenAI, Gemini, DeepSeek,
+Mistral, Cohere, openai-compatible, Ollama), the model is whatever you set in config
 (`providers.<name>.model` or `--model`). If unset, each provider
 falls back to its `DefaultModel()`.
 

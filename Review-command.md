@@ -339,16 +339,21 @@ commitbrief --staged                      # later runs: only NEW findings remain
 
 The baseline file is **per-developer and gitignored** — it is never committed, so
 CI and a reviewer's gate apply no baseline and see every finding (it can't hide a
-real bug from a senior). The stored fingerprint is
-`sha256(File + Severity + normalize(Title))`, which is **resilient to line drift**
-(a finding that moves up or down the file stays baselined) and ignores the
-LLM-volatile description/snippet. Re-accept any time with `--update-baseline`;
+real bug from a senior). The stored fingerprint
+(Requires v1.19.0 or later) is `sha256(file, rule_id, symbol)`, which is
+**resilient to line drift** (a finding that moves up or down the file stays
+baselined) and ignores the LLM-volatile title, description and snippet. The file
+is `{"version":2,"fingerprints":[...]}`. Re-accept any time with `--update-baseline`;
 ignore the baseline for one run with `--no-baseline`; disable persistently with
 `review.baseline: false` (`config set review.baseline false`). A missing baseline
 file is a transparent no-op.
 
-> **Limit:** the same title twice in one file (same severity) collides into one
-> fingerprint. The escape hatch is `--update-baseline`.
+> **Limit:** the identity ignores the title, so baselining one finding also hides
+> a later finding with the same file, rule and symbol; a finding with no symbol
+> hides every same-rule finding in that file. **Upgrading:** a v1 baseline is
+> still read (old file + severity + title formula) with a one-time warning. The
+> migration is lossy; run `--update-baseline` to write v2 (it replaces the
+> file). Any other `version` is a hard error.
 
 ### Inline suppression (`commitbrief-ignore`)
 
@@ -361,6 +366,10 @@ result := db.Query(userInput) // commitbrief-ignore[high]: parameterized below, 
 
 - `commitbrief-ignore: <reason>` silences **any** finding on the line.
 - `commitbrief-ignore[<severity>]: <reason>` silences **only that severity**.
+- `commitbrief-ignore[<rule_id>]: <reason>` silences **only that [rule](Rule-taxonomy)**;
+  `commitbrief-ignore[<category>.*]: <reason>` silences a whole category
+  (Requires v1.19.0 or later). A dotless token is a severity; an unknown token
+  becomes an unscoped marker with a warning. Markers are keyed by file and line.
 - The comment prefix is irrelevant — `//`, `#`, `--`, `/* */` all work.
 
 Markers are read from the **added** diff lines, so the suppression is part of the
@@ -372,12 +381,12 @@ of the baseline's hide-vector risk.
 
 Every flag on [Global flags](Global-flags) applies. Most relevant:
 
-- **Output**: `--json`, `--markdown`, `--output <file>`, `--copy`,
+- **Output**: `--json`, `--markdown`, `--sarif` ([SARIF](SARIF)), `--output <file>`, `--copy`,
   `--compact`, `--verbose`/`-v`, `--quiet`/`-q`, `--color`.
 - **Provider override**: `--provider <name>`, `--model <name>`,
   `--cli <claude|gemini|codex>` (shorthand for `--provider <name>-cli`;
   mutually exclusive with `--provider` AND with `--json` /
-  `--markdown` since CLI providers emit pre-formatted text).
+  `--markdown` / `--sarif` since CLI providers emit pre-formatted text).
 - **Cache**: `--no-cache` to bypass.
 - **Guards**: `--allow-secrets`, `--no-cost-check`, `--no-flaky`, `--sandbox-rerun[=N]`, `--no-architecture`, `--yes`.
 - **CI gating**: `--fail-on=<critical|high|medium|low|info|any|none>`.

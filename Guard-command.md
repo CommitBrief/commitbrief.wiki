@@ -30,6 +30,21 @@ total: 20          # optional overall cap on actionable findings
 Severities are the canonical five (`critical`, `high`, `medium`, `low`, `info`).
 A severity that is absent — or set to `~` — is unlimited.
 
+### `rules`
+
+Requires v1.19.0 or later. An optional block that denies or waives findings by
+[rule id](Rule-taxonomy):
+
+```yaml
+rules:
+  deny:  [sec.*, test.flaky]   # each match is a violation "rule:<id>" (allowed 0, actual 1)
+  allow: [style.*]             # matches are waived from thresholds and total
+```
+
+Deny wins over allow. Entries are a taxonomy id or `<category>.*`; anything
+else, including an unknown key, is a hard error. A finding without a rule id
+counts as `general.other`. A policy without `rules` behaves as before.
+
 ## Sharing the policy with your team
 
 CommitBrief adds `.commitbrief/` to your `.gitignore` the first time it writes
@@ -113,9 +128,15 @@ and the per-severity counts). With `--json` it emits a machine verdict:
   "violations": [
     { "severity": "critical", "allowed": 0, "actual": 1 },
     { "severity": "medium", "allowed": 5, "actual": 8 }
-  ]
+  ],
+  "waived": 0
 }
 ```
+
+`waived` (Requires v1.19.0 or later) counts findings removed by `rules.allow`.
+`rule:<id>` violations follow the severity violations and `total`, in
+alphabetical order. The terminal prints `rule X: denied by policy` (with
+` (N findings)` for several) and `Waived by policy rules.allow: N finding(s)`.
 
 ## Sandbox-rerun is suppressed
 
@@ -147,9 +168,9 @@ independent — use either or both.
 
 ## Limits
 
-Rule-id-scoped allow/deny lists are **not** supported: findings carry no stable
-rule identifier (they are free-form model output), so a name-based list would be
-unreliable. That awaits a finding rule-id field.
+`rules.allow` waives a finding from the verdict only; it still appears in the
+review output. Rule ids are the model's classification, so a `rules.deny` entry
+blocks what the model labelled, not a problem it labelled differently.
 
 ## Gating on a credential audit
 

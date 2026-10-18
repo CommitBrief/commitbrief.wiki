@@ -33,6 +33,8 @@ will not change the documented shape.
   "file": "internal/auth/login.go",
   "line": 42,
   "line_end": 47,
+  "rule_id": "correctness.nil-deref",
+  "fingerprint": "5b1e0c9a7d3f48e2a6c1b9d04f7e3a28c5d6b1f09e4a7c2d8b3f6a1e0c9d7b45",
   "title": "Missing nil check on session token",
   "description": "If session is nil here ...",
   "suggestion": "Add `if session == nil { return ErrUnauthenticated }` before line 42.",
@@ -47,6 +49,8 @@ will not change the documented shape.
 | `file` | string | required | Repo-relative file path. |
 | `line` | int | required | 1-indexed line number in the FILE. |
 | `line_end` | int | optional | Closed range end; omit (or set ≤ `line`) for single-line findings. |
+| `rule_id` | string | optional | Requires v1.19.0 or later. The finding's class from the closed [rule list](Rule-taxonomy). |
+| `fingerprint` | string | optional | Requires v1.19.0 or later. SHA-256 of file, `rule_id` and enclosing symbol; ignores title, severity and line. Computed by the CLI, never by the model. Omitted on `leaks` findings. |
 | `title` | string | required | Short heading. |
 | `description` | string | required | Multi-sentence explanation of the problem. |
 | `suggestion` | string | required (since v0.9.0) | The "what should change" prose. |
