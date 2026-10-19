@@ -3,7 +3,8 @@
 # Command: `remote pr`
 
 > [!IMPORTANT]
-> Shipped in **v1.1.0**.
+> Shipped in **v1.1.0**. Review-thread sync and `--since-last-review`
+> require **v1.20.0** or later.
 
 `commitbrief remote pr <PR-ID>` reviews a GitHub pull request and writes
 the result back to GitHub: each finding is posted as an inline review
@@ -33,6 +34,7 @@ a full URL.
 | `--request-changes-on <sev>` | (unset) | **Opt in** to a `request-changes` verdict at or above this severity. One of `critical`, `high`, `medium`, `low` (`info` is rejected). **Without this flag the verdict is never `request-changes`** — see [Verdict](#verdict). Ignored under `--no-post`. |
 | `--repo <owner/repo>` | (git context) | Target repository. Overrides discovery from the current git remote; required when you are not inside the repo. |
 | `--no-post` | `false` | Review the PR diff and print **locally** — write nothing to GitHub. See [Read-only mode](#read-only-mode---no-post) below. |
+| `--since-last-review` | `false` | Review only the commits added since CommitBrief's last review of this PR; falls back to a full review whenever that range cannot be determined safely. Requires v1.20.0 or later. See [Incremental review](#incremental-review---since-last-review). Ignored under `--no-post` (noted). |
 
 Inherited globals that apply: `--provider` / `--model` / `--lang`,
 `--no-cache`, `--allow-secrets`, `--verbose` / `--quiet`, and the path
@@ -84,6 +86,124 @@ commitbrief remote pr 42 --no-post --fail-on=high      # exit-code gate
 local working tree, which need not match the PR's branch); it is
 noted-and-ignored if set. Still needs `gh` installed and authenticated —
 the diff is fetched through it.
+
+## Re-running on the same PR
+
+Requires v1.20.0 or later. `remote pr` is safe to run after every push:
+it syncs with the review threads it already left instead of posting the
+whole review again.
+
+- **A finding that is still there is left alone.** Unchanged text writes
+  nothing; reworded text is edited in place.
+- **A new finding is posted once**, at its line.
+- **A finding that disappeared has its thread resolved.** This includes
+  findings in a file you later added to `.commitbriefignore`: the file
+  is no longer reviewed, so its open CommitBrief threads count as gone on
+  the next run and are resolved. Baseline and inline suppression are not
+  applied by `remote pr`.
+- **A finding that comes back** reopens the thread CommitBrief had
+  resolved when the code is still where it was. If the code changed and
+  the thread went outdated, the finding is posted as a new comment at its
+  new line and the old thread stays closed.
+- **Duplicates collapse.** Findings sharing one identity are posted as a
+  single thread; the other occurrences are listed as `Also at:`.
+
+The sync prints one summary line on stderr:
+
+```text
+Synced: N posted · M updated · K unchanged · R resolved · Q replied · H held
+```
+
+`replied` counts the status replies below; `held` counts threads left
+untouched because a person took over.
+
+### Hidden markers
+
+CommitBrief recognises its own comments by hidden HTML comments at the
+end of the text. They do not render on GitHub; do not delete them when
+you edit or quote a comment.
+
+- Every inline comment ends with `<!-- commitbrief:fp=… v=1 -->`, which
+  carries the finding's fingerprint. CommitBrief may add attributes to it
+  when it resolves or records a thread.
+- Every review that was not narrowed by a path filter ends with
+  `<!-- commitbrief:reviewed=… -->`, the head commit the review covered. `--since-last-review` reads it.
+
+A comment without the marker, written by someone else, or carrying an
+unknown marker version is never edited, resolved, or replied to.
+Comments from an older CommitBrief carry no marker, so after upgrading a
+finding can appear once more beside its old comment.
+
+### What it never touches
+
+- A thread **you resolved** is not reopened or replied to.
+- A thread **you reopen** after CommitBrief resolved it, or after
+  CommitBrief saw you resolve it, is held: CommitBrief never resolves it again. It stays
+  open after the finding is fixed until you close it.
+
+If you resolve a thread as "won't fix" and the code around it later
+changes, the thread turns outdated and the finding appears once more at
+its new line, at most one new thread per change. To stop a
+finding from coming back, change what gets reviewed instead of resolving
+the thread. `.commitbriefignore` removes the file from the review. A
+`COMMITBRIEF.md` rule only asks the model not to flag it, which usually
+but not always holds. Inline `commitbrief-ignore` markers are not
+applied by `remote pr`.
+
+### Permissions and tokens without resolve rights
+
+Reading threads needs `pull-requests: read`; posting, editing, replying,
+and resolving need `pull-requests: write`; the compare request behind
+`--since-last-review` needs `contents: read`. Whether a token may
+resolve a thread is checked per thread at runtime. When it may not:
+
+- A finding that disappeared gets one reply, `No longer present as of
+  <sha>`, and the thread stays open.
+- If it later returns while the thread is still open, one reply
+  `Present again as of <sha>` follows. Each transition is replied once.
+- An outdated thread is **not moved** to the new line; the old thread
+  stays the single place where the finding is visible.
+
+If the review threads cannot be read at all, the run warns and posts
+without syncing.
+
+### With path filters
+
+With `--file`, `--dir`, `--exclude-file`, or `--exclude-dir`, only
+threads on the files actually reviewed take part; threads on other files
+are left alone. If the filters match no file, the sync is skipped (the
+verdict is still submitted).
+
+## Incremental review (`--since-last-review`)
+
+Requires v1.20.0 or later.
+
+```sh
+commitbrief remote pr 42 --since-last-review
+```
+
+CommitBrief finds its newest review of the PR that carries a `reviewed`
+marker and reviews only the commits added since then, through GitHub's
+compare API (local git is never written). Comments are still anchored
+against the full PR diff.
+
+- **Nothing new.** If the head has not moved it prints `no new commits
+  since last review` and submits nothing.
+- **Fallback to a full review**, with a one-line notice, when earlier
+  reviews cannot be read or none carries a marker; the head was force-pushed or rebased; a new
+  commit is a merge commit; the compare request fails or lists too many
+  commits; or the range diff cannot be fetched.
+- **Resolving is narrower.** Only threads that are outdated and whose
+  file is in the new range are resolved when a finding is gone.
+- **No approval while threads are open.** While any CommitBrief thread
+  (held ones included) is open, or the threads cannot be read, an
+  incremental run submits `comment` instead of `approve`. Run a full review to clear the verdict.
+- **Removed lines go to the review body.** A finding on a line that only
+  exists on the old side of the range is listed in the review body, not
+  posted inline.
+- **Only runs without a path filter advance the marker.** A run narrowed
+  by a path filter, or with an empty scope, writes no `reviewed` marker;
+  the next incremental run continues from the last marked review.
 
 ## Verdict
 
