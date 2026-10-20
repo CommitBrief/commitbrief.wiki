@@ -30,7 +30,7 @@ commitbrief leaks                                  # tracked files + last 200 co
 commitbrief leaks --no-history                     # working tree only, fast
 commitbrief leaks main..HEAD --no-worktree         # exactly that range
 commitbrief leaks --author alice --start-date 2026-01-01
-commitbrief leaks --max-commits 100000             # a very large cap to scan (nearly) the whole history (slow)
+commitbrief leaks --max-commits 10000              # the most history one run can cover (slow)
 commitbrief leaks --json | commitbrief guard --from-json -
 ```
 
@@ -59,7 +59,7 @@ that happened to touch the file near it.
 | `--no-worktree` | off | Skip the working-tree half. |
 | `--no-history` | off | Skip the commit-history half. Disabling both is an error. |
 | `--patterns` | off | Print the effective pattern set (built-ins + your `guard.secret_patterns`) and exit. |
-| `--max-commits <N>` | 200 | Bound the history half. `0` means the default of 200, not unlimited; pass a large number to scan more. Truncation is always reported. |
+| `--max-commits <N>` | 200 | Bound the history half. `0` means the default of 200, not unlimited; pass a larger number (up to 10000) to scan more. Truncation is always stated in the human report. |
 | `--fail-on <sev>` | `any` | See [Exit code](#exit-code) — the default differs from every other command. |
 | `--sarif` | off | Write the findings as SARIF 2.1.0 for Code Scanning (Requires v1.21.0 or later). See [SARIF output](#sarif-output). |
 
@@ -83,8 +83,8 @@ Skipped 4 file(s): binary or over the size cap.
 The trailing `(hash, author)` marks a **history** hit: the line may be long gone from
 your working tree. Coverage is always stated — files scanned, commits scanned, files
 skipped, and whether the walk was truncated — because "no credentials found" means
-nothing without knowing what was looked at. `--quiet` drops the coverage line but never
-the truncation warnings.
+nothing without knowing what was looked at. `--quiet` drops the coverage and skipped-files lines but
+never the truncation warnings.
 
 The commit walk itself stops at 10000 commits, a ceiling `--max-commits` cannot lift.
 On a longer history the report adds a `⚠` line saying only the newest 10000 commits
@@ -174,8 +174,9 @@ Upload with `category: commitbrief/leaks`. See [SARIF](SARIF).
 - **Binaries and large files are skipped** (a NUL byte in the first 8 KiB; over
   5 MiB). Both are counted in the report.
 - **Untracked files are not scanned.**
-- **`--max-commits` bounds history** at 200 by default. Truncation is reported, never
-  silent — not even under `--quiet`. The walk itself stops at 10000 commits whatever
+- **`--max-commits` bounds history** at 200 by default. Truncation is always
+  stated in the human report, `--quiet` included; under `--json` only the
+  walk ceiling is flagged (`meta.walk_truncated`). The walk itself stops at 10000 commits whatever
   `--max-commits` says.
 
 ## If it finds something
