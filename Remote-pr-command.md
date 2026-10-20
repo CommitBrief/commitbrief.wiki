@@ -156,7 +156,7 @@ see below.
 
 ### Inline suppression
 
-Requires v1.21.0 or later. `remote pr` honours
+Requires v1.21.0 or later. `remote pr` honors
 [`commitbrief-ignore`](Review-command#inline-suppression-commitbrief-ignore)
 markers in the lines the PR adds, on the finding's line or the line above it,
 as in a local review. Markers are read from the whole PR diff, so under
@@ -165,8 +165,9 @@ as in a local review. Markers are read from the whole PR diff, so under
 The finding is removed before the sync: no comment is posted for it and any
 thread CommitBrief had opened for it is resolved as gone. With `--no-post` the
 same suppression applies to the preview: the finding is absent from the output,
-`--json` carries `meta.suppressed`, a `N baselined · M suppressed` footer goes to
-stderr, and `--fail-on` works on the remaining findings.
+`--json` carries `meta.suppressed`, and `--fail-on` works on the remaining
+findings. In both modes an `M suppressed` line goes to stderr unless `--quiet` is
+set.
 
 The [baseline](Review-command#baseline-commitbriefbaselinejson-user-private) is
 still not applied by `remote pr`: it is a private file on your machine, not part

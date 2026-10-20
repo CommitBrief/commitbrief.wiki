@@ -100,7 +100,7 @@ will not change the documented shape.
 | `baselined` | int | **Optional**. Present only when non-zero: findings removed because their fingerprint is in the user-private `.commitbrief/baseline.json`. Removed findings are gone from `findings[]`; this is the count. |
 | `suppressed` | int | **Optional**. Present only when non-zero: findings removed by an inline `commitbrief-ignore` marker. |
 | `retry_count` | int | **Optional**. Present only when a repair retry ran: number of repair retries issued on this live review (`1`). Live-call-only — omitted on a cache hit. |
-| `degrade_reason` | string | **Optional**. Present only when the review degraded to markdown-fallback: one of `empty`, `prose`, `malformed-json`, `schema`, `retry-error`. Live-call-only. A cache replay of a degraded response carries it too (Requires v1.21.0 or later). |
+| `degrade_reason` | string | **Optional**. Present only when the review degraded to markdown-fallback: one of `empty`, `prose`, `malformed-json`, `schema`, `retry-error`. A cache replay of a degraded response carries it too (Requires v1.21.0 or later). |
 | `filtered_commits` | int | **Optional**. Present only when the commit filters (`--author`, `--committer`, `--start-date`, `--end-date`, `--text`) selected a commit set: how many commits' patches were concatenated into the reviewed diff. Unlike `baselined`/`suppressed` this describes what went **into** the review, not what was removed from `findings[]`. Omitted on a staged/unstaged/range review. |
 
 ## Degraded output

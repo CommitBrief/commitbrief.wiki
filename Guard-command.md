@@ -181,7 +181,7 @@ independent — use either or both.
 | `--from-json <file\|->` | — | consume-mode: evaluate a prior schema-v1 review instead of running one |
 | `--unstaged` | false | run-mode: review the working tree instead of the staged index |
 | `--diff <range>` | — | run-mode: review an arbitrary `git diff` range (repeatable) |
-| `--sarif` | false | write the findings that breach the policy as SARIF 2.1.0 (Requires v1.21.0 or later); see [SARIF output](#sarif-output). Not with `--json` |
+| `--sarif` | false | write the findings that breach the policy as SARIF 2.1.0 (Requires v1.21.0 or later); see [SARIF output](#sarif-output). Not with `--json`, `--markdown`, `--suggest-commit`, `--cli` or `--show-prompt` |
 
 ## Limits
 
