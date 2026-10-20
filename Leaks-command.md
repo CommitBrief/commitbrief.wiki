@@ -59,8 +59,9 @@ that happened to touch the file near it.
 | `--no-worktree` | off | Skip the working-tree half. |
 | `--no-history` | off | Skip the commit-history half. Disabling both is an error. |
 | `--patterns` | off | Print the effective pattern set (built-ins + your `guard.secret_patterns`) and exit. |
-| `--max-commits <N>` | 200 | Bound the history half. `0` walks everything. Truncation is always reported. |
+| `--max-commits <N>` | 200 | Bound the history half. `0` means the default of 200, not unlimited; pass a large number to scan more. Truncation is always reported. |
 | `--fail-on <sev>` | `any` | See [Exit code](#exit-code) — the default differs from every other command. |
+| `--sarif` | off | Write the findings as SARIF 2.1.0 for Code Scanning (Requires v1.21.0 or later). See [SARIF output](#sarif-output). |
 
 All the [filters](Filtering) apply: the commit filters (`--author`, `--committer`,
 `--start-date`, `--end-date`, `--text`) narrow *which commits* the history half reads,
@@ -122,6 +123,35 @@ commitbrief leaks --json --fail-on none | commitbrief guard --from-json -
 `meta.provider` is `"builtin"` and `cost_usd` is `0` — there was no model call. That
 reuse is deliberate: a separate scan schema would have bought nothing and broken this
 pipeline.
+
+## SARIF output
+
+Requires v1.21.0 or later. `--sarif` writes the findings as a SARIF 2.1.0 log
+under the `commitbrief/leaks/` category; use `-o` to write a file. The human
+report moves to stderr and `--fail-on` still sets the exit code. Not with
+`--json` or `--patterns`.
+
+```sh
+commitbrief leaks --sarif -o leaks.sarif
+```
+
+Each result uses the rule id `sec.hardcoded-secret` and carries the pattern names
+and, for a history hit, the short commit hash. It never carries the matched text,
+a snippet or an author.
+
+Code Scanning treats an alert missing from the upload as fixed, so a partial scan
+would close alerts it never checked. `--sarif` writes a log only for a complete
+scan:
+
+- Combining it with `--no-worktree`, `--no-history`, `--file`, `--dir`,
+  `--exclude-file`, `--exclude-dir`, `--author`, `--committer`, `--start-date`,
+  `--end-date`, `--text` or a git range is a usage error.
+- If the history scan stops at the `--max-commits` window, no file is written and
+  the command exits 1. Re-run with a larger `--max-commits N`.
+- If the history is longer than the commit walk can cover, no file is written and
+  the command exits 1. `--max-commits` cannot raise that limit.
+
+Upload with `category: commitbrief/leaks`. See [SARIF](SARIF).
 
 ## Limits — read these before trusting a clean report
 

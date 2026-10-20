@@ -86,9 +86,10 @@ so capturing output via `commitbrief --json | jq` stays clean.
 
 ## Requirements
 
-- **Git** must be available on `PATH`. CommitBrief shells out to `git`
-  for the working-tree/index diff paths and as a fallback for some
-  commit-range operations.
+- **Git** must be available on `PATH`. Every command that reads a diff
+  runs the `git` binary, with no built-in fallback; without it they stop
+  with `git not found on PATH. Install git and make sure it is on your
+  PATH.` (Requires v1.21.0 or later.)
 - An LLM provider — see [Providers](Providers). The `mock` provider
   is registered for tests; production reviews need Anthropic, OpenAI,
   Gemini, DeepSeek, Mistral, Cohere, Ollama, or one of the

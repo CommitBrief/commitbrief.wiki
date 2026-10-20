@@ -72,8 +72,8 @@ review. Full semantics: [Filtering](Filtering#commit-filters).
    resolve language.
 2. **Load rules** — read `COMMITBRIEF.md` (or fall back to the
    embedded default) and `OUTPUT.md` (template).
-3. **Fetch diff** — staged/unstaged from the git layer (go-git or
-   `git` CLI, with a fallback between them), **or** — when a commit filter is set — the
+3. **Fetch diff** — staged/unstaged from the git layer (the
+   `git` CLI), **or** — when a commit filter is set — the
    concatenated patches of the matching commits. The filter
    is validated first, so a malformed date or a scope conflict fails
    before anything else runs.
@@ -371,6 +371,10 @@ result := db.Query(userInput) // commitbrief-ignore[high]: parameterized below, 
   (Requires v1.19.0 or later). A dotless token is a severity; an unknown token
   becomes an unscoped marker with a warning. Markers are keyed by file and line.
 - The comment prefix is irrelevant — `//`, `#`, `--`, `/* */` all work.
+
+In [`remote pr`](Remote-pr-command#inline-suppression), including its
+`--no-post` preview, inline suppression applies too (Requires v1.21.0 or later);
+the baseline does not.
 
 Markers are read from the **added** diff lines, so the suppression is part of the
 change under review and a reviewer sees it in the diff. No config gate (always

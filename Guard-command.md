@@ -150,6 +150,22 @@ skipped, so a flagged test is gated at the static-only confidence level. This
 is deliberate: `guard` is meant to run non-interactively (often in CI), and a
 policy gate must not be the thing that arms unattended code execution.
 
+## SARIF output
+
+Requires v1.21.0 or later. `guard --sarif` writes a SARIF 2.1.0 log under the
+`commitbrief/guard/` category for GitHub Code Scanning; use `-o` to write a file.
+The verdict goes to stderr and the exit code is unchanged.
+
+```sh
+commitbrief guard --sarif -o guard.sarif
+```
+
+The log holds only the findings that cause a violation, built from the same set
+the verdict is computed from. A passing run writes `results: []`. It fails
+closed: if the model response could not be parsed into structured findings, in
+run-mode or in a `--from-json` input, no file is written and the command exits 1.
+Upload with `category: commitbrief/guard`. See [SARIF](SARIF).
+
 ## `guard` vs `--fail-on`
 
 `--fail-on=<severity>` is a single all-or-nothing threshold (fail if any finding
@@ -165,6 +181,7 @@ independent — use either or both.
 | `--from-json <file\|->` | — | consume-mode: evaluate a prior schema-v1 review instead of running one |
 | `--unstaged` | false | run-mode: review the working tree instead of the staged index |
 | `--diff <range>` | — | run-mode: review an arbitrary `git diff` range (repeatable) |
+| `--sarif` | false | write the findings that breach the policy as SARIF 2.1.0 (Requires v1.21.0 or later); see [SARIF output](#sarif-output). Not with `--json` |
 
 ## Limits
 

@@ -81,6 +81,7 @@ commitbrief remote pr 42 --no-post --fail-on=high      # exit-code gate
 | `--request-changes-on` | drives the verdict | ignored (noted) |
 | Self-PR | blocked by GitHub | **allowed** (nothing is submitted) |
 | Cache | not used | **used** (diff-hash, like local review) |
+| Inline `commitbrief-ignore` | applied before the sync | **applied** to the preview; the count shows in `meta.suppressed` |
 
 `--with-context` is not combined with `--no-post` (it would read your
 local working tree, which need not match the PR's branch); it is
@@ -99,8 +100,11 @@ whole review again.
 - **A finding that disappeared has its thread resolved.** This includes
   findings in a file you later added to `.commitbriefignore`: the file
   is no longer reviewed, so its open CommitBrief threads count as gone on
-  the next run and are resolved. Baseline and inline suppression are not
-  applied by `remote pr`.
+  the next run and are resolved.
+- **A finding silenced by an inline `commitbrief-ignore` marker is treated
+  the same way.** Requires v1.21.0 or later. It is removed before the
+  sync, so no comment is posted for it and its open thread is resolved on
+  the next run. See [Inline suppression](#inline-suppression).
 - **A finding that comes back** reopens the thread CommitBrief had
   resolved when the code is still where it was. If the code changed and
   the thread went outdated, the finding is posted as a new comment at its
@@ -147,8 +151,26 @@ its new line, at most one new thread per change. To stop a
 finding from coming back, change what gets reviewed instead of resolving
 the thread. `.commitbriefignore` removes the file from the review. A
 `COMMITBRIEF.md` rule only asks the model not to flag it, which usually
-but not always holds. Inline `commitbrief-ignore` markers are not
-applied by `remote pr`.
+but not always holds. An inline `commitbrief-ignore` marker also works;
+see below.
+
+### Inline suppression
+
+Requires v1.21.0 or later. `remote pr` honours
+[`commitbrief-ignore`](Review-command#inline-suppression-commitbrief-ignore)
+markers in the lines the PR adds, on the finding's line or the line above it,
+as in a local review. Markers are read from the whole PR diff, so under
+`--since-last-review` a marker added in an earlier commit still counts.
+
+The finding is removed before the sync: no comment is posted for it and any
+thread CommitBrief had opened for it is resolved as gone. With `--no-post` the
+same suppression applies to the preview: the finding is absent from the output,
+`--json` carries `meta.suppressed`, a `N baselined · M suppressed` footer goes to
+stderr, and `--fail-on` works on the remaining findings.
+
+The [baseline](Review-command#baseline-commitbriefbaselinejson-user-private) is
+still not applied by `remote pr`: it is a private file on your machine, not part
+of the PR.
 
 ### Permissions and tokens without resolve rights
 

@@ -8,8 +8,9 @@ page, `commitbrief doctor` is the first stop.
 ## `git not found on PATH`
 
 `commitbrief doctor` reports `✗ git binary on PATH`. CommitBrief
-shells out to `git` for several diff paths and cannot run without
-it.
+shells out to `git` for every diff and cannot run without it. Commands
+that read a diff fail with `git not found on PATH. Install git and make
+sure it is on your PATH.`
 
 **Fix:** install git via your platform's package manager
 (`brew install git` / `apt install git` / `winget install

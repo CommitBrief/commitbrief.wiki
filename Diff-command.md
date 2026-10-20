@@ -84,8 +84,7 @@ call, same renderers. Only the diff source changes.
 
 ## Differences from `--staged` / `--unstaged`
 
-- `diff` always shells out to `git diff` (the `internal/git` CLI
-  fallback). It does not go through go-git.
+- `diff` always shells out to `git diff`, like every other diff path.
 - `diff` does not honor `--staged` / `--unstaged` — those flags are
   for the bare-command review path, not subcommands.
 - The merge-commit warning that earlier versions printed on
