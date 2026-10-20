@@ -84,7 +84,7 @@ no attribution.
 | `--no-cost-check`, `--allow-secrets`, `--no-cache` | off | Same meaning as on a review. |
 | `--show-prompt` | off | Print the exact prompt that would be sent, then exit (no provider call). |
 
-Unlike a commit message, the summary **honours `--lang`** — `--lang tr` yields
+Unlike a commit message, the summary **honors `--lang`** — `--lang tr` yields
 a Turkish digest.
 
 ## Rejected flags
