@@ -30,7 +30,7 @@ commitbrief leaks                                  # tracked files + last 200 co
 commitbrief leaks --no-history                     # working tree only, fast
 commitbrief leaks main..HEAD --no-worktree         # exactly that range
 commitbrief leaks --author alice --start-date 2026-01-01
-commitbrief leaks --max-commits 0                  # the whole history (slow)
+commitbrief leaks --max-commits 100000             # a very large cap to scan (nearly) the whole history (slow)
 commitbrief leaks --json | commitbrief guard --from-json -
 ```
 
@@ -83,7 +83,12 @@ Skipped 4 file(s): binary or over the size cap.
 The trailing `(hash, author)` marks a **history** hit: the line may be long gone from
 your working tree. Coverage is always stated — files scanned, commits scanned, files
 skipped, and whether the walk was truncated — because "no credentials found" means
-nothing without knowing what was looked at.
+nothing without knowing what was looked at. `--quiet` drops the coverage line but never
+the truncation warnings.
+
+The commit walk itself stops at 10000 commits, a ceiling `--max-commits` cannot lift.
+On a longer history the report adds a `⚠` line saying only the newest 10000 commits
+were inspected and older history was not scanned (Requires v1.21.0 or later).
 
 ## What it never prints
 
@@ -120,7 +125,9 @@ consumes it directly:
 commitbrief leaks --json --fail-on none | commitbrief guard --from-json -
 ```
 
-`meta.provider` is `"builtin"` and `cost_usd` is `0` — there was no model call. That
+`meta.provider` is `"builtin"` and `cost_usd` is `0` — there was no model call. When
+the commit walk hit its 10000-commit ceiling, `meta.walk_truncated` is `true`; it is
+absent otherwise (Requires v1.21.0 or later). That
 reuse is deliberate: a separate scan schema would have bought nothing and broken this
 pipeline.
 
@@ -168,7 +175,8 @@ Upload with `category: commitbrief/leaks`. See [SARIF](SARIF).
   5 MiB). Both are counted in the report.
 - **Untracked files are not scanned.**
 - **`--max-commits` bounds history** at 200 by default. Truncation is reported, never
-  silent.
+  silent — not even under `--quiet`. The walk itself stops at 10000 commits whatever
+  `--max-commits` says.
 
 ## If it finds something
 

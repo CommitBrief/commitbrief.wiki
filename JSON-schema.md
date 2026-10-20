@@ -102,6 +102,7 @@ will not change the documented shape.
 | `retry_count` | int | **Optional**. Present only when a repair retry ran: number of repair retries issued on this live review (`1`). Live-call-only — omitted on a cache hit. |
 | `degrade_reason` | string | **Optional**. Present only when the review degraded to markdown-fallback: one of `empty`, `prose`, `malformed-json`, `schema`, `retry-error`. A cache replay of a degraded response carries it too (Requires v1.21.0 or later). |
 | `filtered_commits` | int | **Optional**. Present only when the commit filters (`--author`, `--committer`, `--start-date`, `--end-date`, `--text`) selected a commit set: how many commits' patches were concatenated into the reviewed diff. Unlike `baselined`/`suppressed` this describes what went **into** the review, not what was removed from `findings[]`. Omitted on a staged/unstaged/range review. |
+| `walk_truncated` | bool | **Optional**. `leaks` only. Present (`true`) only when the commit walk hit its 10000-commit ceiling, so older history was not scanned (Requires v1.21.0 or later). |
 
 ## Degraded output
 
