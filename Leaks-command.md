@@ -127,7 +127,10 @@ commitbrief leaks --json --fail-on none | commitbrief guard --from-json -
 
 `meta.provider` is `"builtin"` and `cost_usd` is `0` — there was no model call. When
 the commit walk hit its 10000-commit ceiling, `meta.walk_truncated` is `true`; it is
-absent otherwise (Requires v1.21.0 or later). That
+absent otherwise (Requires v1.21.0 or later). When `--max-commits` cut the selected
+history short, `meta.truncated` is `true`; it is absent when the window covered the
+whole history (Requires v1.21.1 or later). The two are independent: a larger
+`--max-commits` lifts the second, nothing lifts the first. That
 reuse is deliberate: a separate scan schema would have bought nothing and broken this
 pipeline.
 
@@ -175,8 +178,8 @@ Upload with `category: commitbrief/leaks`. See [SARIF](SARIF).
   5 MiB). Both are counted in the report.
 - **Untracked files are not scanned.**
 - **`--max-commits` bounds history** at 200 by default. Truncation is always
-  stated in the human report, `--quiet` included; under `--json` only the
-  walk ceiling is flagged (`meta.walk_truncated`). The walk itself stops at 10000 commits whatever
+  stated in the human report, `--quiet` included; under `--json` it is flagged
+  as `meta.truncated`, and the walk ceiling as `meta.walk_truncated`. The walk itself stops at 10000 commits whatever
   `--max-commits` says.
 
 ## If it finds something
