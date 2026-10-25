@@ -117,6 +117,15 @@ suppressed findings do not count toward the gate.
 A load/parse failure blocks deliberately: a merge gate must not pass when it
 cannot prove the change is within policy.
 
+A degraded review blocks the same way, with or without `--sarif`: if the model
+response could not be parsed into structured findings (run live, replayed from
+the cache, or supplied through `--from-json`), `guard` exits 1 with a "policy
+cannot be verified" error, renders no verdict, and `--json` writes no verdict
+document. Re-run the review, or add `--no-cache` if a cached result was
+replayed. A healthy review with no findings still passes. Unlike `--fail-on`
+(which skips on a degrade), the gate never passes unverified. Requires v1.21.1
+or later.
+
 By default `guard` prints a human summary (the verdict, each breached severity,
 and the per-severity counts). With `--json` it emits a machine verdict:
 

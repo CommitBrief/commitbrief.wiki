@@ -70,6 +70,11 @@ than letting the run succeed and surfacing the markdown text — the
 user still sees the review content, and a flaky model invocation
 should not break the build on its own.
 
+`commitbrief guard` is the exception: it is a merge-policy gate, so a
+degraded review (live, replayed from the cache, or via `--from-json`)
+**blocks** with exit 1 and a "policy cannot be verified" error instead of
+passing (Requires v1.21.1 or later). See [Guard command](Guard-command).
+
 ## Examples
 
 ```sh
