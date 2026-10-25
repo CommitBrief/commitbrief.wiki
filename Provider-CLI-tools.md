@@ -165,8 +165,19 @@ switched to stdin transport in v0.9.2 (`claude -p -` reads the
 prompt from stdin) and the limit is gone.
 
 gemini-cli stays on argv until upstream documents a reliable stdin
-shorthand. For huge diffs, prefer claude-cli or one of the API
-providers.
+shorthand. Instead of letting the OS fail with an opaque
+`argument list too long`, CommitBrief measures the command line
+(prompt plus environment) before starting `gemini` and stops with a
+localized message when it cannot fit: the prompt size, the limit, and
+what to do. The budgets are conservative: 120 KiB for the single prompt
+argument on Linux/macOS (Linux caps one argument at 128 KiB), about
+900 KB for argv plus environment, and 32 000 characters for the
+Windows command line. A prompt that still hits the kernel's own limit
+(`E2BIG`) produces the same message.
+
+Fix it by narrowing the review with `--file` / `--dir` (or
+`--exclude-file` / `--exclude-dir`), or switch to claude-cli, which
+sends the prompt over stdin, or to an API provider.
 
 ## DefaultModel caching (UC-23, since v0.9.2)
 
