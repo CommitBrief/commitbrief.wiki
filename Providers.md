@@ -36,6 +36,25 @@ commitbrief --provider gemini --model gemini-3.1-flash-lite --staged
 commitbrief --cli claude --staged
 ```
 
+## Measured review quality
+
+Two models have been measured on a corpus of 129 fixtures (96 with a
+planted bug, 33 clean) across Go, Java, JavaScript, PHP, Python and
+TypeScript, three runs each, measured 2026-10-26 (OpenAI) and 2026-10-31 (Gemini);
+`COMMITBRIEF_EVAL_PROVIDER=<name> make eval-live` reproduces them. A model passes if recall is at least 0.90,
+the false-positive rate on clean fixtures is at most 0.10, and recall in
+every language is at least 0.70.
+
+| Model | Recall | False-positive rate | Cost per review | Passes |
+|-------|--------|---------------------|-----------------|--------|
+| Gemini `gemini-3.8-flash` | 0.9731 | 0.0404 | $0.006603 | yes |
+| OpenAI `gpt-5.4-mini` | 0.9259 | 0.2929 | $0.003674 | no (false-positive rate) |
+
+Cost per review is the list rate with no cache discount; for Gemini it
+includes thinking tokens. Anthropic and every other provider are not
+measured yet, so none of them is ranked. `commitbrief setup` does not
+show these results and still labels every model "not measured".
+
 ## API providers vs CLI-tool providers
 
 | Property | API providers | CLI-tool providers |

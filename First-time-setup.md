@@ -31,11 +31,11 @@ Run `commitbrief setup`. It prompts for:
   [Provider page](Providers)), with each model's list price per 1M
   input/output tokens shown next to it (e.g. `claude-opus-5-5 · $4/1M
   in · $20/1M out · not measured`) and the provider's default model
-  preselected — pressing Enter accepts it. Quality is reported as
-  "not measured" for every model; none of them carries a quality
-  claim. For Ollama, the wizard queries `<base_url>/api/tags` to
-  list models you have pulled locally; if discovery fails it falls
-  back to a free-text entry.
+  preselected — pressing Enter accepts it. The wizard prints
+  "not measured" for every model, even where a measurement exists;
+  see [Providers](Providers) for the measured results. For Ollama,
+  the wizard queries `<base_url>/api/tags` to list models you have
+  pulled locally; if discovery fails it falls back to a free-text entry.
 - **Connection test** — a fast ping against the chosen provider
   with the credentials you entered. A failure aborts the wizard.
 

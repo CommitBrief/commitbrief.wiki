@@ -42,7 +42,13 @@ Get an API key from <https://aistudio.google.com/>.
 behavior. It was picked by list price under an interim rule (the
 cheapest model in the vendor's current mid tier whose typical-diff
 estimate stays under the default `cost.warn_threshold_usd`), not by
-a quality measurement — no model here carries a quality claim.
+a quality measurement.
+
+`gemini-3.8-flash` has since been measured on the 129-fixture review
+corpus (three runs): recall 0.9731, false-positive rate 0.0404, cost
+$0.006603 per review at list rate, which includes thinking tokens. It
+passes all three quality thresholds. The other Gemini models are not
+measured.
 
 `gemini-3.1-pro-preview` is a **preview** model — the public pricing
 page lists the Pro tier only under that ID. The model constant will
@@ -78,9 +84,12 @@ binary's table is in `internal/provider/gemini/pricing.go`.
 ## Max output tokens
 
 The SDK takes `int32` for max-output-tokens; CommitBrief bounds the
-request to `[1, math.MaxInt32]` with a default of 4096 so a
-malformed config never wraps to a negative number (UC-115 in
-v1.0.0-rc.1 security audit).
+request to `[1, math.MaxInt32]` so a malformed config never wraps to a
+negative number (UC-115 in v1.0.0-rc.1 security audit). The default is
+16384 for the thinking models (`gemini-3.8-flash`, `gemini-3.5-flash`,
+`gemini-3.1-pro-preview`), whose thought tokens share that budget, and
+4096 for the Lite models; an explicit `max_tokens` always wins. Thought
+tokens are counted as output tokens in cost figures.
 
 ## Structured findings
 
