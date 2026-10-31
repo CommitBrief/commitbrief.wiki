@@ -44,6 +44,11 @@ measured" quality label, and pressing Enter accepts the default
 (`gpt-5.4-mini`). The OpenAI client uses strict structured-output
 mode where supported.
 
+`gpt-5.4-mini` has been measured on the 129-fixture review corpus
+(three runs): recall 0.9259, false-positive rate 0.2929, cost $0.003674
+per review at list rate. It fails the false-positive threshold (at most
+0.10), so it does not pass. The other OpenAI models are not measured.
+
 `gpt-5.5-pro` is served through OpenAI's **Responses API** rather
 than Chat Completions (it is not offered on Chat Completions). The
 call is synchronous and can take **several minutes** per review;

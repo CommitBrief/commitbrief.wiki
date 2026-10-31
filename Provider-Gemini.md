@@ -84,12 +84,15 @@ binary's table is in `internal/provider/gemini/pricing.go`.
 ## Max output tokens
 
 The SDK takes `int32` for max-output-tokens; CommitBrief bounds the
-request to `[1, math.MaxInt32]` so a malformed config never wraps to a
-negative number (UC-115 in v1.0.0-rc.1 security audit). The default is
+request to `[1, 65536]`, the Gemini 3 output limit, so a malformed config
+never wraps to a negative number (UC-115 in v1.0.0-rc.1 security audit)
+and an oversized one is capped. The default is
 16384 for the thinking models (`gemini-3.8-flash`, `gemini-3.5-flash`,
 `gemini-3.1-pro-preview`), whose thought tokens share that budget, and
 4096 for the Lite models; an explicit `max_tokens` always wins. Thought
-tokens are counted as output tokens in cost figures.
+tokens are counted as output tokens in cost figures. If a response
+comes back empty at the token limit, the client doubles the limit and
+retries once; both calls' usage is added to the cost.
 
 ## Structured findings
 
