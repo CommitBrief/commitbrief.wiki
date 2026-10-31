@@ -45,8 +45,8 @@ estimate stays under the default `cost.warn_threshold_usd`), not by
 a quality measurement.
 
 `gemini-3.8-flash` has since been measured on the 129-fixture review
-corpus (three runs): recall 0.9731, false-positive rate 0.0404, cost
-$0.006603 per review at list rate, which includes thinking tokens. It
+corpus (three runs): recall 0.9731, false-positive rate 0.0303, cost
+$0.006407 per review at list rate, which includes thinking tokens. It
 passes all three quality thresholds. The other Gemini models are not
 measured.
 

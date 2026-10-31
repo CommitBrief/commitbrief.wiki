@@ -47,7 +47,7 @@ every language is at least 0.70.
 
 | Model | Recall | False-positive rate | Cost per review | Passes |
 |-------|--------|---------------------|-----------------|--------|
-| Gemini `gemini-3.8-flash` | 0.9731 | 0.0404 | $0.006603 | yes |
+| Gemini `gemini-3.8-flash` | 0.9731 | 0.0303 | $0.006407 | yes |
 | OpenAI `gpt-5.4-mini` | 0.9259 | 0.2929 | $0.003674 | no (false-positive rate) |
 
 Cost per review is the list rate with no cache discount; for Gemini it
