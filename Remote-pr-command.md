@@ -4,7 +4,8 @@
 
 > [!IMPORTANT]
 > Shipped in **v1.1.0**. Review-thread sync and `--since-last-review`
-> require **v1.20.0** or later.
+> require **v1.20.0** or later. `--max-verdict` and the posting-mode
+> `--json` report require **v1.22.0** or later.
 
 `commitbrief remote pr <PR-ID>` reviews a GitHub pull request and writes
 the result back to GitHub: each finding is posted as an inline review
@@ -21,6 +22,8 @@ commitbrief remote pr 42                       # PR #42 in the current repo
 commitbrief remote pr octocat/Hello-World#10       # cross-repo (owner/repo#N)
 commitbrief remote pr https://github.com/octocat/Hello-World/pull/10
 commitbrief remote pr 42 --request-changes-on=high
+commitbrief remote pr 42 --max-verdict=comment     # never approve
+commitbrief remote pr 42 --json > report.json      # post, and write a machine-readable report
 commitbrief remote pr 42 --repo octocat/Hello-World
 ```
 
@@ -32,6 +35,7 @@ a full URL.
 | Flag | Default | Effect |
 |---|---|---|
 | `--request-changes-on <sev>` | (unset) | **Opt in** to a `request-changes` verdict at or above this severity. One of `critical`, `high`, `medium`, `low` (`info` is rejected). **Without this flag the verdict is never `request-changes`** — see [Verdict](#verdict). Ignored under `--no-post`. |
+| `--max-verdict <approve\|comment>` | `approve` | Cap the verdict. With `comment`, CommitBrief **never submits an `approve`**: a PR with no findings, or only `info` findings, gets a `comment` review instead. `approve` is no cap. `request-changes` is rejected as a value (it is switched on by `--request-changes-on`, not capped). Requires v1.22.0 or later. See [Never approve](#never-approve---max-verdict). Ignored under `--no-post` (noted). |
 | `--repo <owner/repo>` | (git context) | Target repository. Overrides discovery from the current git remote; required when you are not inside the repo. |
 | `--no-post` | `false` | Review the PR diff and print **locally** — write nothing to GitHub. See [Read-only mode](#read-only-mode---no-post) below. |
 | `--since-last-review` | `false` | Review only the commits added since CommitBrief's last review of this PR; falls back to a full review whenever that range cannot be determined safely. Requires v1.20.0 or later. See [Incremental review](#incremental-review---since-last-review). Ignored under `--no-post` (noted). |
@@ -39,7 +43,9 @@ a full URL.
 Inherited globals that apply: `--provider` / `--model` / `--lang`,
 `--no-cache`, `--allow-secrets`, `--verbose` / `--quiet`, and the path
 filters `--file` / `--dir` / `--exclude-file` / `--exclude-dir`. Under
-`--no-post` the local-render globals also apply (see below).
+`--no-post` the local-render globals also apply (see below). `--json`
+(optionally with `--output`) also applies in posting mode and writes a
+[machine-readable report](#machine-readable-report---json).
 
 > The path filters now apply on the **posting** path too. Before
 > v1.15.0 only `--no-post` honoured them, so a narrowed run that
@@ -252,6 +258,85 @@ regardless of the verdict.
 | Any finding at/above `flag` | comments posted, then `request-changes` |
 | Findings exist but none reach `flag` | comments posted, then `comment` |
 
+### Never approve (`--max-verdict`)
+
+Requires v1.22.0 or later. An `approve` is submitted under the identity
+`gh` is logged in with, and on a repository that requires a review it can
+satisfy that rule without a person having read the PR. `--max-verdict
+comment` switches the automatic approval off. The cap is applied last,
+after the tables above and after the incremental-run downgrade: an
+`approve` becomes `comment`, nothing else changes. It never touches
+`request-changes`, which stays governed by `--request-changes-on` alone.
+
+| `--request-changes-on` | `--max-verdict` | No findings | Only `info` | Findings, none at/above the threshold | Any at/above the threshold |
+|---|---|---|---|---|---|
+| unset | `approve` (default) | `approve` | `approve` | `comment` | `comment` |
+| unset | `comment` | `comment` | `comment` | `comment` | `comment` |
+| set | `approve` (default) | `approve` | `approve` | `comment` | `request-changes` |
+| set | `comment` | `comment` | `comment` | `comment` | `request-changes` |
+
+Inline comments, the comment cap, the thread sync and the `reviewed`
+marker do not depend on the cap: a capped review still records that it
+reviewed the PR, it only declines to approve. An `approve` that an earlier
+run already submitted stays on GitHub; a later `comment` review does not
+dismiss it.
+
+## Machine-readable report (`--json`)
+
+Requires v1.22.0 or later. In posting mode, `--json` writes one JSON
+document when the run ends, to stdout or, with `--output <file>`, to a
+file. It is for scripts and bots that drive `remote pr` unattended and
+would otherwise have to parse the localized stderr.
+
+```sh
+commitbrief remote pr 42 --json                      # document on stdout
+commitbrief remote pr 42 --json --output report.json # document in a file
+```
+
+> [!WARNING]
+> **`--json` does not stop the run from posting.** `remote pr 42 --json`
+> posts the inline comments, submits the verdict, and also writes the
+> document. For a local preview, add [`--no-post`](#read-only-mode---no-post);
+> `--no-post --json` writes the plain review document, without the `remote`
+> block below.
+
+With `--output`, the file is opened before anything is posted, so an
+unwritable path fails the run up front and nothing reaches GitHub. Once the
+file has been opened, a run that writes no document leaves it empty (or absent, if it did not
+exist), the same signal as an empty stdout, so a stale report is never
+mistaken for this run's result.
+
+`--markdown`, `--copy`, `--compact`, and `--output` without `--json` are
+still rejected in posting mode. stderr is the same with or without
+`--json`.
+
+The document is the JSON v1 review document (`schema` stays `1`) with one
+extra top-level field, `remote`, present only in this mode:
+
+| Field | Meaning |
+|---|---|
+| `findings[]` | Every finding the verdict was computed from, after inline suppression; the comment cap does not shrink it. |
+| `meta.usage`, `meta.cost_usd`, `meta.latency_ms` | Summed over **every** provider call of the run: both attempts when the PR head moved and the review was retried, plus any repair retry. The stderr footer shows the same totals. |
+| `remote.status` | `submitted`, `no_new_commits`, `degraded`, `too_volatile` or `failed`. |
+| `remote.pr`, `remote.head_oid` | `owner/name`, the PR number, and the full commit the review was produced against. |
+| `remote.verdict`, `remote.verdict_uncapped`, `remote.max_verdict` | The verdict submitted (or attempted), the verdict before `--max-verdict`, and the effective cap. |
+| `remote.review` | `mode` (`full`, `incremental`, `none`), `full_reason` for a full review (`not_requested`, `no_marker`, `not_ahead`, `merge_commit`, …), `previous_oid`, `attempts` (0–2), `marker_written`. |
+| `remote.sync` | The counters of the `Synced:` line plus `post_failed` and `unanchored`, and a `mode`: `synced`, `post_only` or `skipped`. Absent when nothing was posted. |
+| `remote.warnings[]` | Stable `code` values (`secrets_detected` — a count only, never the matched text — `race_retry`, `comment_post_failed`, `thread_read_failed`, `cost_unknown`, …); always present, empty when there is nothing to report; independent of `--quiet`. |
+
+The exit code stays the authority (`0` when the review was submitted or
+there was nothing new, `1` on an error); `remote.status` explains it. Once
+any provider call has returned, **every** way the run ends writes the
+document, so the spend is never invisible: `degraded` (the answer could not
+be parsed; `content` holds the raw text), `too_volatile` (the head moved
+twice) and `failed` (any other error after a call, for example the submit)
+all exit `1` with a document. An error before any provider call returned
+(a bad flag, `gh` missing, a self-PR, the first fetch, the first provider
+call failing) writes no document: stdout is empty and the exit code is `1`.
+A provider call that errors returns no usage and is not counted, so treat a
+`failed` run or a missing document as "cost unknown", not zero. Treat an
+unknown `status` as "not submitted".
+
 ## Comment volume
 
 When `flag` is `critical` or `high`: all critical/high findings are
@@ -291,9 +376,17 @@ of them — see [Read-only mode](#read-only-mode---no-post).
   replaces the exit-code gate; the process exits `0` on a successful
   review submission and non-zero only on a real error. *(Applies under
   `--no-post`.)*
-- **`--json` / `--markdown` / `--output` / `--copy` / `--compact` are
-  rejected** — the output channel is GitHub, not a local renderer.
-  *(All apply under `--no-post`.)*
+- **`--markdown` / `--copy` / `--compact` are rejected, and so is
+  `--output` without `--json`** — the output channel is GitHub, not a
+  local renderer. `--json` is accepted and writes the
+  [report](#machine-readable-report---json) while still posting. *(All
+  apply under `--no-post`.)*
+- **No cost preflight.** Posting mode never asks to confirm an estimated
+  cost, and `--no-cost-check` has no effect there; read the cost from the
+  report. *(The preflight applies under `--no-post`.)*
+- **Repository code is never executed.** `remote pr` never runs
+  `review.sandbox_command`, whatever `--sandbox-rerun` or
+  `review.sandbox_rerun` say, in either mode.
 - **Self-PR is blocked.** GitHub does not allow you to review your own
   PR; CommitBrief rejects it before fetching the diff. *(Allowed under
   `--no-post` — nothing is submitted.)*
@@ -301,7 +394,8 @@ of them — see [Read-only mode](#read-only-mode---no-post).
   does not abort (it's the PR author's code, not your local config).
 - **Race-safe.** If the PR head moves while the review runs, CommitBrief
   retries once; if it moves again it aborts (`PR too volatile`) without
-  submitting a review.
+  submitting a review. Both attempts are counted in the footer's tokens and
+  cost.
 - **Per-comment failures are tolerated.** A comment that GitHub rejects
   is logged, counted, and the finding is moved to the review summary (see
   "How comments are placed"); the review verdict still submits, and a
