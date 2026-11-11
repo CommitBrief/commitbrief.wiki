@@ -8,7 +8,7 @@ YAML. Three subcommands:
 ```
 commitbrief config show
 commitbrief config get <key>
-commitbrief config set <key> <value> [--local]
+commitbrief config set <key> <value> [--local] [--literal]
 ```
 
 ## `config show`
@@ -69,6 +69,20 @@ commitbrief config set guard.secret_scan true
 commitbrief config set cost.warn_threshold_usd 2.5
 ```
 
+**Reading the value from stdin.** A value of `-` is read from standard
+input, so a secret such as an API key never appears in the process
+arguments (where `ps` would show it):
+
+```sh
+printf '%s' "$ANTHROPIC_API_KEY" | commitbrief config set providers.anthropic.api_key -
+```
+
+One trailing newline is removed and the value is limited to 64 KiB. An
+empty stdin is rejected, and so is a terminal on stdin — use
+[`commitbrief setup`](Setup-command) for interactive entry. A validation
+error never repeats a value that came from stdin. To store a literal
+`-`, add `--literal`.
+
 **Booleans** accept `true|false`, `yes|no`, `1|0`, `on|off`.
 
 **Numeric** fields validate range (e.g. `cache.ttl_days` and
@@ -89,6 +103,7 @@ validation error and does not modify the file.
 | Flag | Notes |
 |------|-------|
 | `--local` | Write to `<repo>/.commitbrief/config.yml`. Requires being inside a git repo. |
+| `--literal` | Store a value of `-` as-is instead of reading it from stdin. |
 
 `set` operates on the on-disk file directly so merged-in state from
 one scope does not promote to another. First-time writes start from
