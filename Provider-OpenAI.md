@@ -38,6 +38,9 @@ Get an API key from <https://platform.openai.com/>.
 | `gpt-6-luna` | — |
 | `gpt-4o` | — |
 | `gpt-4o-mini` | — |
+| `gpt-6.2-astra` | — |
+| `gpt-6.2-sol` | — |
+| `gpt-6.1-terra` | — |
 
 The setup wizard offers the same list with list price and a "not
 measured" quality label, and pressing Enter accepts the default
@@ -54,7 +57,8 @@ than Chat Completions (it is not offered on Chat Completions). The
 call is synchronous and can take **several minutes** per review;
 plan timeouts accordingly. `gpt-6-astra`, `gpt-6-sol`, and
 `gpt-6-luna` are also Responses-API-only reasoning models. The
-other models use Chat Completions.
+other models use Chat Completions, including the newer reasoning
+models `gpt-6.2-astra`, `gpt-6.2-sol`, and `gpt-6.1-terra`.
 
 ## Pricing (per 1M tokens)
 
@@ -68,6 +72,9 @@ other models use Chat Completions.
 | `gpt-6-luna` | $0.10 | $0.50 | $0.01 |
 | `gpt-4o` | $2.50 | $10.00 | $1.25 |
 | `gpt-4o-mini` | $0.15 | $0.60 | $0.075 |
+| `gpt-6.2-astra` | $8.00 | $40.00 | $0.40 |
+| `gpt-6.2-sol` | $2.00 | $10.00 | $0.10 |
+| `gpt-6.1-terra` | $1.00 | $5.00 | $0.05 |
 
 OpenAI applies automatic prompt-caching at ≥1024-token repeated
 prefixes; cached tokens are reported under
@@ -93,6 +100,9 @@ in `internal/provider/openai/pricing.go`.
 | `gpt-6-astra` | 1,050,000 |
 | `gpt-6-sol` | 1,050,000 |
 | `gpt-6-luna` | 1,050,000 |
+| `gpt-6.2-astra` | 1,050,000 |
+| `gpt-6.2-sol` | 1,050,000 |
+| `gpt-6.1-terra` | 1,050,000 |
 | `gpt-4o` / `gpt-4o-mini` | 128,000 |
 
 ## Structured findings

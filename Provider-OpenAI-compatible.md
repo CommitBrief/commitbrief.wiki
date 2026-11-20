@@ -9,9 +9,9 @@ dependency** is pulled in for them.
 
 | Provider | Default base URL | API key env | Default model | Other models |
 |----------|------------------|-------------|---------------|--------------|
-| `deepseek` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` | `deepseek-chat` | `deepseek-reasoner` |
+| `deepseek` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` | `deepseek-flash` | `deepseek-v4-pro` |
 | `mistral` | `https://api.mistral.ai/v1` | `MISTRAL_API_KEY` | `mistral-large-latest` | `mistral-small-latest`, `codestral-latest` |
-| `cohere` | `https://api.cohere.ai/compatibility/v1` | `COHERE_API_KEY` | `command-r-plus` | `command-r`, `command-a-03-2025` |
+| `cohere` | `https://api.cohere.ai/compatibility/v1` | `COHERE_API_KEY` | `command-r-plus-08-2024` | `command-r-08-2024`, `command-a-03-2025` |
 
 ## Setup
 
@@ -24,6 +24,15 @@ commitbrief --provider mistral --staged
 
 The API key can come from config (`providers.<name>.api_key`) or the
 matching environment variable above.
+
+DeepSeek retired `deepseek-chat` and `deepseek-reasoner` on
+2026-07-24; `deepseek-flash` (DeepSeek-V4.1-Flash) and
+`deepseek-v4-pro` replace them. Both think by default, so the default
+output ceiling is 16384 tokens. Cohere deprecated the bare
+`command-r-plus` and `command-r` aliases on 2025-09-15; the catalog
+pins the dated `08-2024` releases instead. A config that pins an old
+alias still sends it unchanged, but the cost footer shows no price
+for it.
 
 ## Structured output
 
@@ -43,6 +52,20 @@ and shown in the `--verbose` footer. Refresh them when a provider changes
 prices. No automatic prompt-cache discount is assumed for Mistral/Cohere;
 DeepSeek's cache-hit rate is listed but may not be reported through the
 compatibility usage payload.
+
+| Model | Input | Output | Context window |
+|-------|-------|--------|----------------|
+| `deepseek-flash` | $0.15 | $0.60 | 1,000,000 |
+| `deepseek-v4-pro` | $0.66 | $1.98 | 1,000,000 |
+| `mistral-large-latest` (Mistral Large 4) | $0.70 | $2.10 | 1,000,000 |
+| `mistral-small-latest` (Mistral Small 4) | $0.15 | $0.60 | 256,000 |
+| `codestral-latest` | $0.30 | $0.90 | 128,000 |
+| `command-r-plus-08-2024` | $2.50 | $10.00 | 128,000 |
+| `command-r-08-2024` | $0.15 | $0.60 | 128,000 |
+| `command-a-03-2025` | $2.50 | $10.00 | 256,000 |
+
+DeepSeek's snapshot is the off-peak rate; peak hours bill at twice
+that, so the footer may under-report during peak.
 
 `deepseek`, `mistral` and `cohere` no longer send `OPENAI_ORG_ID` and
 `OPENAI_PROJECT_ID` as `OpenAI-Organization` / `OpenAI-Project` headers.

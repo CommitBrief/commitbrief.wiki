@@ -36,6 +36,17 @@ Get an API key from <https://aistudio.google.com/>.
 | `gemini-3.5-flash-lite` | — | 1,000,000 tokens |
 | `gemini-3.1-pro-preview` | — | 1,000,000 tokens |
 | `gemini-3.1-flash-lite` | — | 1,000,000 tokens |
+| `gemini-4-carbon` | — | 1,000,000 tokens |
+| `gemini-4-neon` | — | 1,000,000 tokens |
+| `gemini-4-hydrogen` | — | 1,000,000 tokens |
+
+The Gemini 4 family is not labelled Pro/Flash/Lite: `gemini-4-carbon`
+is the strongest reasoning model, `gemini-4-neon` sits between it and
+`gemini-4-hydrogen` (the upgrade target for `gemini-3.1-pro-preview`),
+and `gemini-4-hydrogen` is the fast, cost-efficient Flash-class model.
+All three think by default. Google has deprecated `gemini-3.5-flash`
+and routes it to `gemini-3.6-flash`; it stays in the list so existing
+configs keep their pricing row.
 
 `gemini-3.8-flash` became the default in v1.18.0, replacing
 `gemini-3.5-flash`; pin the old model explicitly to keep the old
@@ -67,11 +78,17 @@ over-context guard.
 | `gemini-3.5-flash-lite` | $0.30 | $2.50 | $0.03 |
 | `gemini-3.1-pro-preview` | $2.00 | $12.00 | $0.20 |
 | `gemini-3.1-flash-lite` | $0.25 | $1.50 | $0.025 |
+| `gemini-4-carbon` | $4.00 | $20.00 | $0.20 |
+| `gemini-4-neon` | $3.00 | $15.00 | $0.15 |
+| `gemini-4-hydrogen` | $1.50 | $7.50 | $0.075 |
 
 `gemini-3.1-pro-preview` has tiered pricing — requests above 200K
 input tokens are billed at $4 input / $18 output for the whole
 session. The binary snapshots the ≤200K base tier, so the verbose
 cost footer may under-report on very large inputs.
+
+`gemini-4-carbon` is snapshotted at the rate Google lists from
+2026-12-01; its introductory $2 / $10 / $0.10 rate ends 2026-11-30.
 
 The cached-input rate above is the officially published "Context
 caching" read price for each model, not an approximation. Gemini's
@@ -84,15 +101,16 @@ binary's table is in `internal/provider/gemini/pricing.go`.
 ## Max output tokens
 
 The SDK takes `int32` for max-output-tokens; CommitBrief bounds the
-request to `[1, 65536]`, the Gemini 3 output limit, so a malformed config
+request to the model's output limit — `[1, 65536]`, or `[1, 32768]`
+for `gemini-4-carbon` (the limit the API reports) — so a malformed config
 never wraps to a negative number (UC-115 in v1.0.0-rc.1 security audit)
 and an oversized one is capped. The default is
 16384 for the thinking models (`gemini-3.8-flash`, `gemini-3.5-flash`,
-`gemini-3.1-pro-preview`), whose thought tokens share that budget, and
+`gemini-3.1-pro-preview`, and the three Gemini 4 models), whose thought tokens share that budget, and
 4096 for the Lite models; an explicit `max_tokens` always wins. Thought
 tokens are counted as output tokens in cost figures. If a response
 comes back empty at the token limit, the client doubles the limit and
-retries once; both calls' usage is added to the cost.
+retries once, never above the model's output limit; both calls' usage is added to the cost.
 
 ## Structured findings
 
